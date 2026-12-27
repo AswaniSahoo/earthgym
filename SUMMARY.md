@@ -186,6 +186,21 @@ Granite 4.0 H-1B 0.584 multiple choice, 0.020 cloze; 0.25 on multiple choice is 
 - Tools mode now runs as a plain tool loop in both harnesses. Its Sonnet run has no reported result
   until it finishes.
 
+## A decision model on the questions with listed answers
+
+[Report](reports/decision/2026-12-28-gemini-decision-2.md), decision 0029.
+
+- Gemini Decision 2 picks one of the options it is given, with a probability for each, and writes no
+  text. On ClimaQA's multiple choice it scores 0.919, 204 of 222, against 194 for Claude Sonnet 5.5
+  and for Gemini 3.8 Flash. Against Sonnet it is right alone on 12 items and wrong alone on 2 (sign
+  test p 0.013); on 1 of the 12, Sonnet's reply had no readable answer.
+- On the storms' peak category, with the rule shown, it gets all 100, as Sonnet does. The storm
+  questions list six options, while the other models had to write the number.
+- It is slightly too modest on ClimaQA: its mean probability for its own answer is 0.875, and it is
+  right on 0.919. Of the 143 answers it gave at 0.9 or more, 139 are right.
+- One run of a preview model. ClimaQA is public, so any model may have seen its questions, and its
+  scores stay off the headline here as well.
+
 ## Small open models: where the reward varies
 
 Qwen3.5-2B and Granite 4.0 H-1B, 8 samples an item (decisions 0022 and 0025). An item whose reward
@@ -242,12 +257,12 @@ parseable answer.
 
 $12.2793 of a managed $20 budget on the Anthropic key over 16 runs (a probe projected each run's
 cost before it started; the ledger is checked after each run), probes included, all through the
-Batch API but the two Phase 6 probes (`reports/spend.md`). Sonnet 5.5 is the only paid model
+Batch API but the two Phase 6 probes (`reports/spend.md`). Sonnet 5.5 is the only model on that key
 (decision 0010). The account ran out of credit during the last run, at a ledger total under $20.
 That says nothing about the bill, since the credit it started with is not recorded. The actual bill
 is UNKNOWN here. The small models ran on Kaggle's free GPUs. The Gemini 3.8 Flash runs on Vertex AI
-are separate and stay as recorded in their reports; no Vertex AI or Gemini calls are made from
-2026-11-01.
+are separate and stay as recorded in their reports; so do the 322 calls of Gemini Decision 2 on
+2026-12-28, an estimated $0.0248 (decision 0029).
 
 ## Limits
 

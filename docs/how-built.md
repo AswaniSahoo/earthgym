@@ -12,7 +12,8 @@ report, and a review before the phase closed.
 
 These calls I made myself:
 
-- One paid model within a $20 budget, and no Vertex AI or Gemini calls (decision 0010).
+- One paid model within a $20 budget, and no Vertex AI or Gemini calls (decision 0010), until I asked
+  for one run of Google's decision model on 2026-12-28 (decision 0029).
 - Small open models at no API cost (decision 0022), and all GPU work on Kaggle (decision 0025).
 - The MIT License (decision 0015), the name earthgym (decision 0020), and making the repository
   public on 2026-11-13 (decision 0027).
@@ -24,7 +25,7 @@ runs I was not watching. The decision records are written in my voice, and where
 choice was not mine at the time, it says so (the floor, in `docs/log.md`, 2026-10-30).
 
 My review of this work is in progress, so read those records as drafted, not as confirmed. As of
-2026-12-23, in the sheets of `docs/human-checks/`, I have answered 0 of the 28 decision records and
+2026-12-28, in the sheets of `docs/human-checks/`, I have answered 0 of the 29 decision records and
 checked 0 of the 30 ClimaQA items and 0 of the 56 leak pairs. This page changes as those fill in.
 
 ## How it was checked

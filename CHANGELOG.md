@@ -2,6 +2,12 @@
 
 What each version of earthgym holds. The day-by-day record is in [`docs/log.md`](docs/log.md).
 
+## 0.1.1, 2026-12-28
+
+- Results for Gemini Decision 2, Google's decision model, on the questions whose answers can be
+  listed: it matches 204 of ClimaQA's 222 multiple choice keys and all 100 storm categories
+  ([report](reports/decision/2026-12-28-gemini-decision-2.md)). `src/earthgym/decision.py` runs it.
+
 ## 0.1.0, 2026-12-28
 
 The first version.

@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session: what changed, what I learned, what is next.
 
+## 2026-12-28: a decision model
+
+- Gemini Decision 2 matched 204 of 222 ClimaQA multiple choice keys and got all 100 storm categories.
+  The method was committed before the first call (decision 0029, c249865), and the run cost an
+  estimated $0.0248.
+- What I learned: a model that picks from a list cannot fail the answer format. Sonnet lost one of
+  the 12 items it alone missed that way.
+
 ## 2026-12-28: a front page for visitors
 
 - The README is shorter: a chart, one table, four findings and a status table. The long findings,

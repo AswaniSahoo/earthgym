@@ -73,7 +73,14 @@ has confirmed that, and the cloze grader rejects some right answers.
 | [The training run](grpo/2026-11-02-run.md) | 250 steps, with its own before and after | superseded by the report above for the before and after |
 | [Smoke run](grpo/2026-11-02-smoke.md) | 10 steps, to test the set-up | final |
 
+## Decision model: Gemini Decision 2
+
+| report | what it shows | state |
+|---|---|---|
+| [Report](decision/2026-12-28-gemini-decision-2.md) | 222 ClimaQA multiple choice questions and 100 storm categories, beside the other models | final |
+
 ## Cost
 
 [`spend.md`](spend.md) lists every run on the Anthropic key with its tokens and price: an estimate of
 $12.2793 from the logged tokens. The actual bill is not known, and the Gemini runs are not included.
+The decision model's run is an estimated $0.0248, in its own report.

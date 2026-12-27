@@ -58,13 +58,20 @@ The small models were asked each item 8 times and Sonnet once. A reply with no r
    reinforcement learning run (GRPO) on 170 of ClimaQA's multiple choice questions, Qwen3.5-2B went
    from 0.712 to 0.844 on 52 of them. On 52 held-out questions it went from 0.750 to 0.774, which is
    within the noise. One seed ([write-up](reports/grpo/2026-11-02-phase-7-writeup.md)).
+5. **A model that only picks from a list did well where a list exists.** Google's Gemini Decision 2
+   writes no text: it gets the possible answers and picks one. It matched the key on 204 of ClimaQA's
+   222 multiple choice questions, against 194 for Claude Sonnet 5.5, and got all 100 storm categories
+   right, as Sonnet did. The other questions have no short list of answers, so it was not asked them.
+   This is one run of a preview model. Some ClimaQA keys look wrong, and any model may have seen its
+   public questions before
+   ([report](reports/decision/2026-12-28-gemini-decision-2.md)).
 
 [`SUMMARY.md`](SUMMARY.md) has each finding in full, with its limits, and
 [`reports/`](reports/README.md) lists every report.
 
 ## Status
 
-As of 2026-12-28, version 0.1.0.
+As of 2026-12-28, version 0.1.1.
 
 | part | state |
 |---|---|

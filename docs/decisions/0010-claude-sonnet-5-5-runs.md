@@ -1,6 +1,7 @@
 # 0010: every model run on Claude Sonnet 5.5, $20 in total, no Vertex
 
-Date: 2026-11-01. Status: accepted, 2026-11-01.
+Date: 2026-11-01. Status: accepted, 2026-11-01; amended by 0029 on 2026-12-28, for one run of Gemini
+Decision 2.
 
 Status note, 2026-11-19: no reported small-model run used my own GPU. Decision 0025 moved them to
 Kaggle's T4s, and every committed small-model result comes from a Kaggle session

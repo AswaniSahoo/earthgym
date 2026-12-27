@@ -1,6 +1,6 @@
 [project]
 name = "earthgym"
-version = "0.1.0"
+version = "0.1.1"
 description = "Verifiable evals and RL environments for climate and earth science."
 authors = [
     { name = "Aswani Kumar Sahoo", email = "aswanisahoo1012@gmail.com" }

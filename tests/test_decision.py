@@ -6,7 +6,7 @@ import urllib.error
 
 import pytest
 
-from earthgym import decision
+from earthgym import decision, results
 
 
 def reply(choice="A", spread=None, tokens=100):
@@ -125,6 +125,32 @@ def test_a_stopped_run_goes_on_where_it_stopped(tmp_path):
         decision.collect(asked, "k", raw, send=send)
     replies = decision.collect(asked, "k", raw, send=send)
     assert len(calls) == 4 and list(replies) == [a["id"] for a in asked]
+
+
+@pytest.mark.parametrize("env", ["climaqa", "ibtracs"])
+def test_the_committed_rewards_are_what_the_contract_pays_today(env):
+    head, rows = decision.committed()[env]
+    items = decision.asked(env)
+    assert head["model"] == decision.MODEL and head["items_sha256"] == results.items_sha256(env)
+    assert [r["id"] for r in rows] == [a["id"] for a in items]
+    assert head["tokens"]["input"] == sum(r["tokens"][0] for r in rows)
+    for a, r in zip(items, rows, strict=True):
+        answer = {"choice": r["answer"], "probabilities": r["probabilities"]}
+        usage = {"total_input_tokens": r["tokens"][0]}
+        assert decision.row(env, a, {"answers": {"q": answer}, "usage": usage}) == r
+
+
+def test_the_report_re_renders_from_the_committed_results():
+    report = (decision.FOLDER / f"{decision.NAME}.md").read_text("utf-8")
+    assert report == decision.render(decision.committed())
+
+
+def test_a_perfect_run_has_no_standard_error_and_equal_runs_no_test():
+    assert decision.shown({"n": 100, "accuracy": 1.0, "stderr": 0.0}) == "1.000 (100 of 100)"
+    said = decision.shown({"n": 222, "accuracy": 204 / 222, "stderr": 0.0184})
+    assert said == "0.919 (204 of 222, SE 0.018)"
+    same = decision.against([{"id": "a", "reward": 1.0}], {"a": 1.0}, set())
+    assert same == "- Sonnet has the same result on every item."
 
 
 def test_the_scores_of_a_run():

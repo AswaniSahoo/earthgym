@@ -87,6 +87,7 @@ def test_a_headline_number_is_in_its_report(said, report, source):
 
 RESAMPLE = f"{R}/grpo/2026-11-13-resample.md"
 SHOWN_HIDDEN = f"{IBTRACS}/2026-11-01-rules-shown-vs-hidden.md"
+DECISION = f"{R}/decision/2026-12-28-gemini-decision-2.md"
 SIZES = {"era5": 648, "ibtracs": 300, "heat": 300}
 README_CLAIMS = [  # every sentence of the README with a result in it, and the lines behind it
     (
@@ -115,6 +116,16 @@ README_CLAIMS = [  # every sentence of the README with a result in it, and the l
         [
             (RESAMPLE, "| test | 52 | before | 0.750 |"),
             (RESAMPLE, "| test | 52 | after | 0.774 |"),
+        ],
+    ),
+    (
+        "It matched the key on 204 of ClimaQA's 222 multiple choice questions, against 194 for "
+        "Claude Sonnet 5.5, and got all 100 storm categories right, as Sonnet did",
+        [
+            (DECISION, "| Gemini Decision 2 | 0.919 (204 of 222, SE 0.018) |"),
+            (DECISION, "| Gemini Decision 2 | 1.000 (100 of 100) |"),
+            (DECISION, "- Sonnet has the same result on every item."),
+            ("SUMMARY.md", "each score 194 of 222"),
         ],
     ),
     ("stopped at 225 of 300 items", [(f"{R}/spend.md", "225 of 300")]),
@@ -153,7 +164,8 @@ def test_the_readme_has_no_other_number():
         "Qwen3.5-2B",
         "Granite 4.0 H-1B",
         "ICLR 2025",
-        "As of 2026-12-28, version 0.1.0",
+        "Gemini Decision 2",
+        "As of 2026-12-28, version 0.1.1",
         "mean rewards from 0 to 1 over",
         "1 for the exact answer, 0 for anything else",
         "no readable answer scores 0.",
@@ -165,7 +177,7 @@ def test_the_readme_has_no_other_number():
     ):
         assert name in text, name
         text = text.replace(name, "")
-    text = re.sub(r"(?<= )[234]\. (?=\*\*)", "", text)  # the list's own numbers
+    text = re.sub(r"(?<= )[2345]\. (?=\*\*)", "", text)  # the list's own numbers
     assert re.findall(r"\S*\d\S*", text) == []
 
 

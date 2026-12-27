@@ -22,7 +22,13 @@ Decision:
 - Plain `urllib`, so no new dependency. The key comes from `GEMINI_API_KEY` in the environment only.
   Raw replies stay under `logs/`, which is not in git.
 - Spend: $0.10 per million input tokens and no output (ai.google.dev/gemini-api/docs/pricing, read
-  2026-12-28). The plan is at most 327,511 tokens, about $0.03, and a run stops at an estimate of
-  $0.10.
+  2026-12-28). The plan estimates 327,511 tokens, about $0.03, from the length of the requests and
+  on the high side. A run does not start when its own estimate is above $0.10. The code checks that
+  once, before the first call, and does not add up the real spend.
 
 This amends 0010 for this one model: the rule of 2026-11-01 allowed no Gemini calls.
+
+Result, 2026-12-28: 322 calls, 247,642 input tokens, an estimated $0.0248. 0.919 on ClimaQA's
+multiple choice against 0.874 for Sonnet, and all 100 storm categories
+(`reports/decision/2026-12-28-gemini-decision-2.md`). `tests/test_decision.py` grades the committed
+answers again and rebuilds the report.

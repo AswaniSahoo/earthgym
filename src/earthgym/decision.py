@@ -162,6 +162,32 @@ def scores(rows: list[dict], keys: list[str]) -> dict:
     }
 
 
+def shown(s: dict) -> str:
+    """The accuracy with its count and, unless every item is right or wrong, its error."""
+    error = f", SE {s['stderr']:.3f}" if 0 < s["accuracy"] < 1 else ""
+    return f"{s['accuracy']:.3f} ({round(s['accuracy'] * s['n'])} of {s['n']}{error})"
+
+
+def against(rows: list[dict], sonnet: dict[str, float], silent: set[str]) -> str:
+    """The run against Sonnet's, item by item; `silent` holds the items on which Sonnet's reply
+    had no readable answer, which a model that only picks cannot do."""
+    alone = [r["id"] for r in rows if r["reward"] > sonnet[r["id"]]]
+    missed = sum(r["reward"] < sonnet[r["id"]] for r in rows)
+    if not alone and not missed:
+        return "- Sonnet has the same result on every item."
+    p = sign_test(len(alone), missed)
+    return (
+        f"- Against Sonnet, item by item: right alone on {len(alone)}, wrong alone on {missed}"
+        f" (two-sided sign test p {'below 0.001' if p < 0.001 else f'{p:.3f}'}). On"
+        f" {len(silent & set(alone))} of the {len(alone)}, Sonnet's reply had no readable answer."
+    )
+
+
+def _sonnet(env: str) -> Path:
+    part = "-mcq" if env == "climaqa" else ""
+    return Path("reports", env, "results", f"2026-11-01-claude-sonnet-5-5{part}.jsonl")
+
+
 def _others(env: str) -> dict[str, dict[str, float]]:
     """Each other model's mean reward per item on the same items, from its committed results."""
     folder, part = Path("reports", env, "results"), "-mcq" if env == "climaqa" else ""
@@ -170,6 +196,8 @@ def _others(env: str) -> dict[str, dict[str, float]]:
         "Qwen3.5-2B, mean of 8": f"2026-11-02-qwen3.5-2b-q8_0-8-samples{part}",
         "Granite 4.0 H-1B, mean of 8": f"2026-11-02-granite-4.0-h-1b-q8_0-8-samples{part}",
     }
+    if env == "climaqa":
+        files = {"Gemini 3.8 Flash": "2026-10-30-gemini-3.8-flash-mcq", **files}
     out = {}
     for model, name in files.items():
         paid: dict[str, list[float]] = {}
@@ -205,7 +233,7 @@ def render(runs: dict[str, tuple[dict, list[dict]]]) -> str:
             "",
             "| model | mean reward |",
             "|---|---|",
-            f"| Gemini Decision 2 | {s['accuracy']:.3f} (SE {s['stderr']:.3f}) |",
+            f"| Gemini Decision 2 | {shown(s)} |",
             *(
                 f"| {model} | {sum(paid[a['id']] for a in items) / len(items):.3f} |"
                 for model, paid in others.items()
@@ -214,14 +242,12 @@ def render(runs: dict[str, tuple[dict, list[dict]]]) -> str:
             "",
         ]
         sonnet = others["Claude Sonnet 5.5"]
-        only = sum(r["reward"] > sonnet[r["id"]] for r in rows)
-        missed = sum(r["reward"] < sonnet[r["id"]] for r in rows)
-        p = sign_test(only, missed)
+        silent = {r["id"] for r in results.read(_sonnet(env))[1] if not r["answer"]}
+        brier = "below 0.001" if s["brier"] < 0.001 else f"{s['brier']:.3f}"
         lines += [
-            f"- Against Sonnet, item by item: right alone on {only}, wrong alone on {missed}"
-            f" (two-sided sign test p {'below 0.001' if p < 0.001 else f'{p:.3f}'}).",
+            against(rows, sonnet, silent),
             f"- Its mean probability for its own answer is {s['confidence']:.3f}, against"
-            f" {s['accuracy']:.3f} right. Brier score {s['brier']:.3f}, where 0 is perfect.",
+            f" {s['accuracy']:.3f} right. Brier score {brier}, where 0 is perfect.",
             f"- It gave {s['sure'][0]} answers at a probability of 0.9 or more, and"
             f" {s['sure'][1]} of those are right.",
             "",
@@ -237,6 +263,8 @@ def render(runs: dict[str, tuple[dict, list[dict]]]) -> str:
         "- The options of a storm question are the six categories, 0 to 5. The other models had to",
         "  write the number themselves, so the storm comparison favours the decision model.",
         "- One run, on a preview model that Google may change under the same name.",
+        "- ClimaQA is public, so any of these models may have seen its questions, and some of its",
+        "  keys look wrong (decision 0028). Its scores here are not a headline.",
         "",
     ]
     return "\n".join(lines)
