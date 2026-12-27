@@ -2,6 +2,20 @@
 
 Newest first. One entry per working session: what changed, what I learned, what is next.
 
+## 2026-12-28: a front page for visitors
+
+- The README is shorter: a chart, one table, four findings and a status table. The long findings,
+  with their error bars and limits, moved to `SUMMARY.md`.
+- An independent review by Codex (GPT-6.3 Astra) found 14 problems in the first draft, among them
+  that it claimed the leak for the paper's own training data. The audit shows it for the released
+  files only. All 14 are fixed.
+- The trivial baseline of the storm and heat rows is now one number each, the mean over the three
+  questions of the best constant answer: 0.173 and 0.137.
+- `src/earthgym/chart.py` draws the chart from the reports, and tests fail when the chart, the table,
+  a score in the README, the list of reports or the version number falls out of step.
+- New: `reports/README.md` with the state of every result, `CHANGELOG.md`, `CONTRIBUTING.md`,
+  `CITATION.cff`, an issue form and a pull request template.
+
 ## 2026-12-23: trust clean-up
 
 - An audit on 2026-12-22 found no wrong key in the ERA5, storm and heat environments, and faults

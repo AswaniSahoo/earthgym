@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: If you use earthgym, please cite it as below.
+type: software
+title: "earthgym: weather and climate environments with program-checked rewards"
+authors:
+  - given-names: Aswani Kumar
+    family-names: Sahoo
+repository-code: https://github.com/AswaniSahoo/earthgym
+license: MIT
+version: 0.1.0
+date-released: "2026-12-28"
+keywords:
+  - reinforcement learning environments
+  - language model evaluation
+  - weather
+  - climate

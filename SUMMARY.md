@@ -1,7 +1,78 @@
 # earthgym: what each phase found
 
-[`README.md`](README.md) gives the headline results. This page keeps the detail behind them, built
-in seven phases from 2026-10-30 to 2026-11-03, with the report each number comes from.
+[`README.md`](README.md) gives the short version. This page has the main findings in full, then what
+each phase found, with the report each number comes from. The seven phases were built from
+2026-10-30 to 2026-11-03, and later corrections are in place.
+
+## Main findings, in full
+
+1. A train/test leak in ClimaQA (ICLR 2025). 43 Gold test questions appear word for word, case and
+   spacing aside, in the same task of Silver, the set the paper fine-tunes on. 34 of them are
+   multiple choice or freeform, all marked as validated by the experts; the other 9 are cloze,
+   whose file has no such mark. The claim is about the released files: which Silver rows the paper's
+   own runs used is not known. I compared the answers as text (the keyed option's text for
+   multiple choice), case, spacing and punctuation at the ends aside. For 29 the answer is the same
+   in every copy of the same task; for 14 at least one copy words it differently, which does not
+   mean that the answers disagree. 5 more match word for word only in another Silver task, so 48
+   distinct questions leak. Reworded copies are not counted, so this is a lower bound
+   ([`reports/climaqa/SUMMARY.md`](reports/climaqa/SUMMARY.md)). Of the overlaps, `climaqa-v1`
+   removes these exact ones only: 21 near matches of Silver that no one has ruled on stay in, and
+   its strict variant of 329 items (`-T strict=true`) leaves them out
+   ([environment](environments/climaqa_v1/README.md)).
+2. Between a frontier model and a trivial forecast, no clear difference was detected. On ERA5,
+   Claude Sonnet 5.5 earns 0.1277 and the midpoint of persistence and climatology 0.1175. The
+   difference is +0.0102 (SE 0.0085 if the items were independent, 0.0088 clustered by variable and
+   issue time), so two standard errors span -0.007 to +0.028 and a small gain stays possible.
+   A linear rule fitted on the same cell's 2020 record earns 0.1393 (SE 0.0104). With clustered
+   standard errors that is +0.0218 (0.0101) over the midpoint, and no clear difference from Sonnet,
+   +0.0116 (0.0102). Its fit leaves out every value that another item is scored on, but it uses the
+   rest of 2020, later dates included, so it is a retrospective estimate, not a forecast that could
+   have been issued. IFS HRES earns 0.5555, but it starts from a global analysis and the prompt
+   shows one grid cell, so its score does not say how much a better model could earn here. That
+   ceiling is unknown
+   ([model](reports/era5/2026-11-01-claude-sonnet-5-5.md),
+   [baselines](reports/era5/items_v1_baselines.md),
+   [linear rule](reports/era5/2026-12-23-single-cell-ridge.md)).
+3. The data behind the items matches published references. On the pinned WeatherBench 2 subsets
+   that the ERA5 items are checked against, the scoring code (`src/earthgym/era5/scores.py`)
+   reproduces WeatherBench 2's IFS HRES MSLP 72 h RMSE, 133.890547 Pa, to within 3.2e-8 Pa
+   ([report](reports/era5/2026-10-30-wb2-reproduction.md)), and all 18 of its published global RMSE,
+   ACC and bias values for MSLP and 2 m temperature at 24, 48 and 72 h to float32 precision
+   ([report](reports/era5/2026-11-13-wb2-reproduction-leads-and-t2m.md)); the reward is a separate
+   clipped skill score (`environments/era5_forecast_v1/era5_forecast_v1/contract.py`). The code
+   that computes the cyclone keys (`src/earthgym/ibtracs/stats.py`) reproduces NOAA NCEI's North
+   Atlantic figures, among them 1933's ACE of 258.6 and 2024's of 161.6
+   ([report](reports/ibtracs/2026-11-01-ncei-reproduction.md)). The heat station reader and counts
+   (`src/earthgym/heat/data.py` and `stats.py`) reproduce NWS Phoenix's counts: 55 days at 110 F or
+   more in 2023 and a 31-day run ([report](reports/heat/2026-11-01-nws-phoenix-reproduction.md)).
+   That check reads Phoenix Sky Harbor alone, an insured site
+   (`tests/test_heat_reproduction.py:9`). The index stations, Scottsdale and Deer Valley
+   (`src/earthgym/heat/items.py:14`), which every heat key reads, are checked against no published
+   number. The heat keys come from `src/earthgym/heat/policy.py`, which shares that reader and its
+   threshold conversion.
+
+A small GRPO run of Qwen3.5-2B on ClimaQA's multiple choice items learned the train items with no
+measurable transfer: train items went from 0.712 to 0.844, held-out items from 0.750 to 0.774, with
+both samplings under one stop set. One seed
+([write-up](reports/grpo/2026-11-02-phase-7-writeup.md)).
+
+### The scores behind the README's table
+
+- The trivial baseline of the storm and heat rows is the best constant answer, 0.05 to 0.35 per
+  storm question and 0.05 to 0.27 per heat question; the README gives the mean over the three
+  questions. For the forecasts it is the midpoint of persistence and climatology.
+- With the rules hidden, Sonnet 5.5 falls from 0.997 to 0.703 on the storms. With the policy terms
+  only, it falls from 0.987 to 0.960 on heat.
+
+### `climaqa-v1`, for the record
+
+The fourth environment, [`climaqa-v1`](environments/climaqa_v1/README.md), asks 350 ClimaQA questions
+with the exact-overlap leaks removed. Its scores are not a headline: its own notes call six items
+flawed (among them wrong keys in gold/mcq/232 and 247), and its cloze grader rejects right answers
+([multiple choice notes](reports/climaqa/runs/2026-10-30-gemini-3.8-flash-mcq-misses.md),
+[cloze notes](reports/climaqa/runs/2026-10-30-gemini-3.8-flash-cloze-misses.md)). For the record:
+Claude Sonnet 5.5 0.874 multiple choice, 0.508 cloze; Qwen3.5-2B 0.710 multiple choice, 0.145 cloze;
+Granite 4.0 H-1B 0.584 multiple choice, 0.020 cloze; 0.25 on multiple choice is chance.
 
 ## Phase 1: checking ClimaQA before trusting it
 

@@ -1,137 +1,133 @@
 # earthgym
 
-RL environments and evals for weather and climate whose rewards a program can check. The forecast,
-cyclone and heat items come from pinned data on which this repository's code reproduces published
-numbers (Findings, 3), for heat at one insured site only, not at the index stations.
+[![ci](https://github.com/AswaniSahoo/earthgym/actions/workflows/ci.yml/badge.svg)](https://github.com/AswaniSahoo/earthgym/actions/workflows/ci.yml)
+[![reproduce](https://github.com/AswaniSahoo/earthgym/actions/workflows/reproduce.yml/badge.svg)](https://github.com/AswaniSahoo/earthgym/actions/workflows/reproduce.yml)
+[![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-| environment | the model must | reward | trivial baseline | Claude Sonnet 5.5 | Qwen3.5-2B | Granite 4.0 H-1B |
+Weather and climate tests for language models, where a program checks every answer. Each test is
+also a reinforcement learning environment: the score is the reward.
+
+The questions come from real data: ERA5 for the weather, NOAA's storm archive for hurricanes and
+Phoenix weather stations for heat. The code that reads that data reproduces numbers published by
+WeatherBench 2, NOAA and the US National Weather Service, and a job on GitHub checks that every
+Monday. For heat that covers one station, Phoenix Sky Harbor. The two airports whose readings decide
+the answers have no published number to compare with here.
+
+## Results
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/results-dark.svg">
+  <img alt="Mean reward of a trivial baseline and three models in three environments. The table below has the same numbers." src="docs/img/results-light.svg">
+</picture>
+
+| environment | the model must | items | trivial baseline | Claude Sonnet 5.5 | Qwen3.5-2B | Granite 4.0 H-1B |
 |---|---|---|---|---|---|---|
-| [`era5-forecast-v1`](environments/era5_forecast_v1/README.md), 648 items | forecast ERA5 pressure or temperature 24 to 72 h ahead from one grid cell's history | skill over persistence and climatology, from 0 to 1 | 0.118, the midpoint of persistence and climatology; 0.139, a linear rule fitted on the rest of the cell's 2020 record (retrospective) | 0.128 | 0.029 | 0.042 |
-| [`ibtracs-storm-v1`](environments/ibtracs_storm_v1/README.md), 300 | compute a storm's ACE, peak category or hours at hurricane strength from its track rows | exact answer | 0.05 to 0.35 per question, the best constant answer | 0.997 with the rules shown (saturated), 0.703 hidden | 0.370 | 0.032 |
-| [`heat-basis-v1`](environments/heat_basis_v1/README.md), 300 | count a heat policy's trigger days, payout events or missed days from station data | exact answer | 0.05 to 0.27 per question, the best constant answer | 0.987 with the rules shown (saturated), 0.960 with the terms only | 0.217 | 0.028 |
+| [Forecast](environments/era5_forecast_v1/README.md) | forecast pressure or temperature 24 to 72 hours ahead, from one place's recent history | 648 | 0.118 | 0.128 | 0.029 | 0.042 |
+| [Cyclones](environments/ibtracs_storm_v1/README.md) | work out a storm's energy, peak category or hours at hurricane strength | 300 | 0.173 | 0.997 | 0.370 | 0.032 |
+| [Heat policy](environments/heat_basis_v1/README.md) | count a heat insurance policy's trigger days, payouts or missed days | 300 | 0.137 | 0.987 | 0.217 | 0.028 |
 
-The small models answered each item 8 times with the rules shown, and their columns give the mean
-reward. Saturated means a strong model gets nearly every item right, so a policy that strong gets
-almost no signal: those versions stay as controls for the ablations and for small models.
-[`SUMMARY.md`](SUMMARY.md) gives the detail behind every row, phase by phase.
+The numbers are mean rewards from 0 to 1 over all items, not over the held-out part alone.
 
-A fourth environment, [`climaqa-v1`](environments/climaqa_v1/README.md), asks 350 ClimaQA questions
-with the exact-overlap leaks removed. Its scores are not a headline: its own notes call six items
-flawed (among them wrong keys in gold/mcq/232 and 247), and its cloze grader rejects right answers
-([multiple choice notes](reports/climaqa/runs/2026-10-30-gemini-3.8-flash-mcq-misses.md),
-[cloze notes](reports/climaqa/runs/2026-10-30-gemini-3.8-flash-cloze-misses.md)). For the record:
-Claude Sonnet 5.5 0.874 multiple choice, 0.508 cloze; Qwen3.5-2B 0.710 multiple choice, 0.145 cloze;
-Granite 4.0 H-1B 0.584 multiple choice, 0.020 cloze; 0.25 on multiple choice is chance.
+- **Forecast:** the reward grows as the forecast gets closer to the truth than both "no change"
+  (persistence) and the usual weather for the date (climatology). The trivial baseline is the
+  midpoint of those two.
+- **Cyclones and heat policy:** 1 for the exact answer, 0 for anything else, with the counting rules
+  in the prompt. The trivial baseline always gives the most common right answer to that kind of
+  question.
 
-## Findings
+The small models were asked each item 8 times and Sonnet once. A reply with no readable answer scores
+0. That was 9% to 39% of the small models' replies, depending on the model and the environment.
 
-1. A train/test leak in ClimaQA (ICLR 2025). 43 Gold test questions appear word for word, case and
-   spacing aside, in the same task of Silver, the set the paper fine-tunes on. 34 of them are
-   multiple choice or freeform, all marked as validated by the experts; the other 9 are cloze,
-   whose file has no such mark. I compared the answers as text (the keyed option's text for
-   multiple choice), case, spacing and punctuation at the ends aside. For 29 the answer is the same
-   in every copy of the same task; for 14 at least one copy words it differently, which does not
-   mean that the answers disagree. 5 more match word for word only in another Silver task, so 48
-   distinct questions leak. Reworded copies are not counted, so this is a lower bound
-   ([`reports/climaqa/SUMMARY.md`](reports/climaqa/SUMMARY.md)). Of the overlaps, `climaqa-v1`
-   removes these exact ones only: 21 near matches of Silver that no one has ruled on stay in, and
-   its strict variant of 329 items (`-T strict=true`) leaves them out
-   ([environment](environments/climaqa_v1/README.md)).
-2. Between a frontier model and a trivial forecast, no clear difference was detected. On ERA5,
-   Claude Sonnet 5.5 earns 0.1277 and the midpoint of persistence and climatology 0.1175. The
-   difference is +0.0102 (SE 0.0085 if the items were independent, 0.0088 clustered by variable and
-   issue time), so two standard errors span -0.007 to +0.028 and a small gain stays possible.
-   A linear rule fitted on the same cell's 2020 record earns 0.1393 (SE 0.0104). With clustered
-   standard errors that is +0.0218 (0.0101) over the midpoint, and no clear difference from Sonnet,
-   +0.0116 (0.0102). Its fit leaves out every value that another item is scored on, but it uses the
-   rest of 2020, later dates included, so it is a retrospective estimate, not a forecast that could
-   have been issued. IFS HRES earns 0.5555, but it starts from a global analysis and the prompt
-   shows one grid cell, so its score does not say how much a better model could earn here. That
-   ceiling is unknown
-   ([model](reports/era5/2026-11-01-claude-sonnet-5-5.md),
-   [baselines](reports/era5/items_v1_baselines.md),
-   [linear rule](reports/era5/2026-12-23-single-cell-ridge.md)).
-3. The data behind the items matches published references. On the pinned WeatherBench 2 subsets
-   that the ERA5 items are checked against, the scoring code (`src/earthgym/era5/scores.py`)
-   reproduces WeatherBench 2's IFS HRES MSLP 72 h RMSE, 133.890547 Pa, to within 3.2e-8 Pa
-   ([report](reports/era5/2026-10-30-wb2-reproduction.md)), and all 18 of its published global RMSE,
-   ACC and bias values for MSLP and 2 m temperature at 24, 48 and 72 h to float32 precision
-   ([report](reports/era5/2026-11-13-wb2-reproduction-leads-and-t2m.md)); the reward is a separate
-   clipped skill score (`environments/era5_forecast_v1/era5_forecast_v1/contract.py`). The code
-   that computes the cyclone keys (`src/earthgym/ibtracs/stats.py`) reproduces NOAA NCEI's North
-   Atlantic figures, among them 1933's ACE of 258.6 and 2024's of 161.6
-   ([report](reports/ibtracs/2026-11-01-ncei-reproduction.md)). The heat station reader and counts
-   (`src/earthgym/heat/data.py` and `stats.py`) reproduce NWS Phoenix's counts: 55 days at 110 F or
-   more in 2023 and a 31-day run ([report](reports/heat/2026-11-01-nws-phoenix-reproduction.md)).
-   That check reads Phoenix Sky Harbor alone, an insured site
-   (`tests/test_heat_reproduction.py:9`). The index stations, Scottsdale and Deer Valley
-   (`src/earthgym/heat/items.py:14`), which every heat key reads, are checked against no published
-   number. The heat keys come from `src/earthgym/heat/policy.py`, which shares that reader and its
-   threshold conversion.
+## What I found
 
-A small GRPO run of Qwen3.5-2B on ClimaQA's multiple choice items learned the train items with no
-measurable transfer: train items went from 0.712 to 0.844, held-out items from 0.750 to 0.774, with
-both samplings under one stop set. One seed
-([write-up](reports/grpo/2026-11-02-phase-7-writeup.md)).
+1. **48 test questions of a published benchmark are also in its training set.** In the released files
+   of ClimaQA (ICLR 2025), 43 Gold test questions appear word for word in the same task of Silver,
+   the set its paper fine-tunes on. 5 more appear in another Silver task, which makes 48 distinct
+   questions. Case and spacing are not compared. Which Silver rows the paper's own runs used is not known
+   ([audit](reports/climaqa/SUMMARY.md)).
+2. **A strong model did not clearly beat a trivial forecast.** Claude Sonnet 5.5 earns 0.128
+   and the midpoint 0.118: no clear difference was detected. A linear regression fitted on the
+   same place's other 2020 data earns 0.139, but it is retrospective, since it also saw later dates
+   ([run](reports/era5/2026-11-01-claude-sonnet-5-5.md),
+   [rule](reports/era5/2026-12-23-single-cell-ridge.md)).
+3. **Two of the three tests are too easy for a strong model.** Told the rules, Sonnet gets nearly
+   every storm and heat question right, so they give a model that strong almost nothing to learn
+   from. With the storm rules hidden it drops from 0.997 to 0.703
+   ([comparison](reports/ibtracs/2026-11-01-rules-shown-vs-hidden.md)).
+4. **Training improved the training questions, with no reliable gain on new ones.** In a small
+   reinforcement learning run (GRPO) on 170 of ClimaQA's multiple choice questions, Qwen3.5-2B went
+   from 0.712 to 0.844 on 52 of them. On 52 held-out questions it went from 0.750 to 0.774, which is
+   within the noise. One seed ([write-up](reports/grpo/2026-11-02-phase-7-writeup.md)).
 
-## Not finished
+[`SUMMARY.md`](SUMMARY.md) has each finding in full, with its limits, and
+[`reports/`](reports/README.md) lists every report.
 
-- My review. I have not yet confirmed the decision records or done the hand checks, so read them as
-  drafted ([`docs/how-built.md`](docs/how-built.md), [sheets](docs/human-checks/README.md)).
-- The expert review of ClimaQA's cloze items: no expert has it yet (decision 0005).
-- Tools mode for `ibtracs-storm-v1`. Its Sonnet run stopped at 225 of 300 items when the API's
-  credit ran out, so it has no reported result. The numbers from a first version carry a caveat
-  ([write-up](reports/ibtracs/2026-11-02-phase-6-writeup.md)).
+## Status
+
+As of 2026-12-28, version 0.1.0.
+
+| part | state |
+|---|---|
+| Forecast, cyclone and heat environments | done, each with a train and a test split |
+| Checks against published numbers | done for forecasts and cyclones; for heat at one of the four stations |
+| ClimaQA audit | done; no climate expert has checked the flagged questions yet |
+| [`climaqa-v1`](environments/climaqa_v1/README.md), 350 cleaned ClimaQA questions | usable, but not a headline: an AI reader marked six items as flawed, and the grader rejects some right answers |
+| Cyclones with a query tool | unfinished: the current version's run stopped at 225 of 300 items; an earlier version finished, with [caveats](reports/ibtracs/2026-11-02-phase-6-writeup.md) |
+| My own review of the design decisions and hand checks | [not done yet](docs/human-checks/README.md), so read those records as drafts |
+
+[`docs/roadmap.md`](docs/roadmap.md) says what is next and [`CHANGELOG.md`](CHANGELOG.md) what each
+version holds.
 
 ## Quick start
 
-With [uv](https://docs.astral.sh/uv/) and Python 3.12:
+With [uv](https://docs.astral.sh/uv/) and Python 3.12. None of this needs an API key:
 
+    git clone https://github.com/AswaniSahoo/earthgym.git
+    cd earthgym
     uv sync --locked --all-groups
-    uv run pytest -q tests/test_published_numbers.py   # model-run reports, from committed results
+    uv run pytest -q tests/test_published_numbers.py   # rebuilds the model reports from the per-item results
     uv run inspect eval src/earthgym/heat/tasks.py@heat_basis --model mockllm/model --limit 3
 
-Each package in `environments/` is a verifiers v1 taskset with its data inside. Each has an Inspect
-task beside it in `src/earthgym/`, scored by the same contract module. Verifiers defaults to its
-null harness here, which runs no code the model writes; its own default, `bash`, would give the
-model a shell on the host. Each taskset also holds out about one group in five as a test split, the
-group being the item for ClimaQA, the ISO week of the init time for ERA5, the storm for IBTrACS and
-the season for heat: `split="train"` or `"test"` in its config loads one side (decision 0017).
+To test a real model, replace `mockllm/model` with its [Inspect](https://inspect.aisi.org.uk/) name.
+Each environment is also a [verifiers](https://github.com/PrimeIntellect-ai/verifiers) package with
+its data inside, for training; its own page has the commands. [`docs/reproduce.md`](docs/reproduce.md)
+rebuilds the items from the original sources and the reports from the committed results.
 
-[`docs/reproduce.md`](docs/reproduce.md) rebuilds the data and the ClimaQA audit and runs the
-reproductions on that data, re-renders the model-run reports from the committed per-item results
-and the ERA5 baselines from the bundled items, and runs fresh evals. The test above covers the
-model-run reports only: the baselines need `earthgym.era5.baselines`, and the reproduction tests
-skip until the pinned data is on disk. `tests/test_readme_numbers.py` checks that the headline
-numbers it lists appear in their reports; it does not recompute them. The `ci` workflow runs on
-every push to `main` and every pull request, and the `reproduce` workflow, every Monday, fetches
-the ERA5, IBTrACS and heat data and runs their reproductions and item rebuilds. It fails when no
-source serves the pinned data; where there are two, as for heat, one may change unnoticed while the
-other still serves it (`.github/workflows/`).
+## How it is checked
+
+- One module per environment decides every reward, for Inspect and for verifiers alike.
+- On every push to `main`, the model-run reports are rebuilt from the committed answers and rewards, byte for
+  byte. The models' full replies are not in the repository.
+- Tests tie each score on this page to a report (`tests/test_readme_numbers.py`,
+  `tests/test_chart.py`). Most compare text and do not compute the score again.
+- A separate AI agent wrote a second program that answers the storm and heat questions from the
+  prompts alone, and all 600 answers match. That tests the answers, not the source data
+  ([decision 0026](docs/decisions/0026-key-oracle.md)).
+- AI agents, not people, wrote one [review](docs/reviews/README.md) per phase and reviews of three
+  later change sets.
+
+I built this with Claude Code under my direction. [`docs/how-built.md`](docs/how-built.md) says who
+decided what.
 
 ## Where things are
 
-- [`SUMMARY.md`](SUMMARY.md): what each phase found, and what it means for RL.
-- [`reports/`](reports/): results, per-item files and write-ups.
-  [`reports/spend.md`](reports/spend.md) is the ledger of paid runs.
-- [`docs/decisions/`](docs/decisions/): why I chose what I chose, in [plain
-  words](docs/human-checks/decisions.md) too.
-- [`docs/reviews/`](docs/reviews/): one review per phase, written by an AI agent (Claude Fable 5.1,
-  and 5.2 from 2026-11-13), not by a person, and reviews of three later change sets, also by AI
-  agents ([index](docs/reviews/README.md)).
-- [`docs/how-built.md`](docs/how-built.md): built with Claude Code under my direction, and who
-  decided what.
-- [`docs/roadmap.md`](docs/roadmap.md), [`docs/log.md`](docs/log.md),
-  [`docs/radar.md`](docs/radar.md): what is next, what changed, and which tools I watch.
+| path | what |
+|---|---|
+| [`environments/`](environments/) | the four environments, one installable package each |
+| [`src/earthgym/`](src/earthgym/) | the code that reads the data, builds the items and writes the reports |
+| [`reports/`](reports/README.md) | every report, with per-item files and [the estimated cost](reports/spend.md) |
+| [`docs/decisions/`](docs/decisions/) | why each choice was made |
+| [`docs/log.md`](docs/log.md) | what changed, newest first |
 
-## License
+## Contributing and citing
 
-MIT, copyright 2026 Aswani Kumar Sahoo: see [`LICENSE`](LICENSE). It covers the code in this repo
-and in the environment packages. The data they and the reports carry keep their sources' terms:
-ClimaQA under Apache-2.0, ERA5 under CC BY 4.0, IBTrACS with "full and open access" and WMO
-Resolution 40 for commercial use, and GHCN-Daily, which NOAA gives under CC0-1.0 in its public
-bucket while NCEI's own pages name no licence (decisions 0027 and 0028). The pinned IBTrACS file is
-published as the `data-v1` release asset; the GHCN-Daily station files are not published, only the
-heat items derived from them (decisions 0018 and 0027). [`NOTICE`](NOTICE) says which files carry
-what, and each package's own `NOTICE` gives the attribution; `docs/radar.md`, decisions 0018, 0027
-and 0028, and the ClimaQA dataset card that the `climaqa-v1` `NOTICE` cites give the sources.
+Found a wrong answer or a number you cannot reproduce? Please
+[open an issue](https://github.com/AswaniSahoo/earthgym/issues/new/choose).
+[`CONTRIBUTING.md`](CONTRIBUTING.md) has the set-up and the rules. To cite this work, use
+[`CITATION.cff`](CITATION.cff) or GitHub's "Cite this repository" button.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE), copyright 2026 Aswani Kumar Sahoo. The data keeps its
+sources' terms: ClimaQA is under Apache-2.0 and ERA5 under CC BY 4.0; for the NOAA records see
+[`NOTICE`](NOTICE), which says which files carry what.

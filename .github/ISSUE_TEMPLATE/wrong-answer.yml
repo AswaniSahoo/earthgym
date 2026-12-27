@@ -1,0 +1,33 @@
+name: Wrong answer or number
+description: A key, a grader or a published number that looks wrong
+title: "wrong: "
+body:
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part?
+      options:
+        - era5-forecast-v1
+        - ibtracs-storm-v1
+        - heat-basis-v1
+        - climaqa-v1
+        - a report or the README
+    validations:
+      required: true
+  - type: input
+    id: item
+    attributes:
+      label: Item id, or the file and line
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What it says, what it should say, and how you know
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: The command you ran and its output, if any
+      render: shell

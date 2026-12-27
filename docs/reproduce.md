@@ -140,6 +140,10 @@ the prompt run did not have (decision 0023)"` (`tests/test_published_numbers.py:
 strict variant is `-T strict=true` on both tasks. The held-out split is an option of the
 verifiers tasksets only (decision 0017).
 
+The same items run in verifiers with `vf-eval`, as each environment's README shows. It uses its null
+harness here, which runs no code the model writes. Its own default, `bash`, would give the model a
+shell on the host.
+
 To try the commands without a key or any spend, use Inspect's mock model, `--model
 mockllm/model --limit 3`; `earthgym.spend` refuses a mock log, since it has no price for it.
 
