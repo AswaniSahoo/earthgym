@@ -15,8 +15,9 @@ claims nothing more:
   citations. It also disclaims any warranty. The citations and the disclaimer are in
   `environments/heat_basis_v1/heat_basis_v1/NOTICE`.
 - NOAA's NODD entry in the Registry of Open Data on AWS (`awslabs/open-data-registry`,
-  `datasets/noaa-ghcn.yaml`) lists GHCN-Daily as CC0-1.0. Whether that covers files fetched from
-  NCEI directly, as these were, is unknown.
+  `datasets/noaa-ghcn.yaml`) lists GHCN-Daily as CC0-1.0. The items came from NCEI's files; the
+  public bucket that entry describes holds the same rows, and the items rebuild from it byte for
+  byte (decision 0028).
 
 ## The card
 

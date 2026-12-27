@@ -25,9 +25,15 @@ TESTS = {  # what a question still tests when its careless reading is right anyw
 }
 
 
+ROUNDED = (
+    "The two durations of the hours question are rounded to whole hours before they are compared "
+    "with an answer."
+)
+
+
 def _hours(rows: list) -> dict:
-    """Two duration readings of the hours question: every HU row's status held until the next
-    row, and the elapsed time of each spell of consecutive HU rows."""
+    """Two duration readings of the hours question, each rounded to whole hours: every HU row's
+    status held until the next row, and the elapsed time of each spell of consecutive HU rows."""
     times = [dt.datetime.fromisoformat(r[0]) for r in rows]
     hu = [r[1] == "HU" for r in rows]
     gaps = zip(times, times[1:], hu, strict=False)
@@ -366,23 +372,25 @@ def render(s: dict) -> str:
 
 def render_pair(shown: dict, hidden: dict) -> str:
     """The rules-shown and rules-hidden runs side by side (the ablation in decision 0011)."""
-    return ablation.render_pair(
+    text = ablation.render_pair(
         shown,
         hidden,
         "ibtracs-storm-v1",
         "rules hidden",
         "the rule left out (`-T rules=false`)",
         "hidden",
-        "and, as an untested guess, one a policy would close as a constant offset rather than "
-        "learn as a skill",
     )
+    return f"{text}\n{ROUNDED}\n"
 
 
 def flips(hidden: list[dict], tools: list[dict], items: list[dict]) -> dict:
     """Per question, the items right only with the rows in the prompt and right only with the
     tool, from two runs' per-item results, with the exact two-sided McNemar p-value on those
-    discordant pairs (a binomial test at one half). An errored item counts as wrong."""
+    discordant pairs (a binomial test at one half); and how many the tool run gets right, with
+    how many of those were the number alone, which only tools mode reads. An errored item counts
+    as wrong."""
     h, t = ({r["id"]: r.get("reward") == 1.0 for r in run} for run in (hidden, tools))
+    alone = {r["id"] for r in tools if r.get("bare")}
     if set(h) != set(t):
         raise ValueError("the runs are not over the same items")
     question = {i["id"]: i["question"] for i in items}
@@ -392,7 +400,9 @@ def flips(hidden: list[dict], tools: list[dict], items: list[dict]) -> dict:
         a = sum(h[i] and not t[i] for i in ids)
         b = sum(t[i] and not h[i] for i in ids)
         tail = sum(math.comb(a + b, k) for k in range(min(a, b) + 1)) / 2 ** (a + b)
+        right = [i for i in ids if t[i]]
         out[q] = {"prompt_only": a, "tool_only": b, "p": min(1.0, 2 * tail)}
+        out[q] |= {"tool_right": len(right), "bare": len(alone.intersection(right))}
     return out
 
 
@@ -401,9 +411,9 @@ def render_tools(
 ) -> str:
     """The tools-mode run beside the two prompt runs of one model over the same items (decision
     0023): the rules and rows in the prompt, the rule left out, and the rule left out with the
-    rows behind the query tool. Rules hidden against tools isolates where the rows are, unless
-    `also` names a second difference between those runs; pairs, when given, are their paired
-    counts."""
+    rows behind the query tool. Rules hidden and tools differ in where the rows are and in the
+    replies they accept, and in `also` when it names something more; pairs, when given, are
+    their paired counts."""
     if not tools.get("tools"):
         raise ValueError("the third run is not a tools-mode run")
     runs = (shown, hidden, tools)
@@ -443,17 +453,17 @@ def render_tools(
             f"| {q} | {name} | {c} | {by[2][q]['traps'].get(name, 0)} |"
             for name, c in by[1][q]["traps"].items()
         ]
+    second = f" and in {also}" if also else ""
     lines += [
+        "",
+        ROUNDED,
         "",
         "## What the tool changes",
         "",
-        (
-            f"Both runs leave the rule out. They differ in where the rows are and in {also}. "
-            "Per question:"
-            if also
-            else "Both runs leave the rule out, so the one difference is where the rows are. "
-            "Per question:"
-        ),
+        f"Both runs leave the rule out. They differ in where the rows are{second}. They are also "
+        "scored differently: tools mode also accepts a reply that is the number alone, and the "
+        "prompt runs want the answer line. The rule for the number once it is read is the same. "
+        "Per question:",
         "",
     ]
     for q in names:
@@ -481,6 +491,15 @@ def render_tools(
             f"| {q} | {pairs[q]['prompt_only']} | {pairs[q]['tool_only']} | {pairs[q]['p']:.3f} |"
             for q in names
         ]
+        lines += [
+            "",
+            "Right answers of the tool run that were the number alone, which the prompt runs would "
+            "not accept:",
+            "",
+            "| question | right with the tool | of them the number alone |",
+            "|---|---|---|",
+        ]
+        lines += [f"| {q} | {pairs[q]['tool_right']} | {pairs[q]['bare']} |" for q in names]
     return "\n".join([*lines, ""])
 
 

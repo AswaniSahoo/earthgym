@@ -113,7 +113,7 @@ def write(items: list[dict], out: Path = OUT, manifest: Path = MANIFEST, **extra
         "sha256": hashlib.sha256(text.encode()).hexdigest(),
     }
     record |= {"questions": {q: c for q, c in counts.items() if c}}
-    record |= {"stations": {s: data.STATIONS[s][0] for s in INDEXES + SITES}}
+    record |= {"stations": {s: data.STATIONS[s] for s in INDEXES + SITES}}
     manifest.write_text(json.dumps(record | extra, indent=1) + "\n", "utf-8")
 
 

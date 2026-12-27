@@ -5,9 +5,9 @@ replies and pay the same reward.
 """
 
 import hashlib
-import math
-import re
 from datetime import datetime
+
+from era5_forecast_v1 import answer_line
 
 VARIABLES = {  # WB2 name: (name in the prompt, unit); each item carries its reward floor
     "mean_sea_level_pressure": ("mean sea level pressure", "Pa"),
@@ -21,11 +21,10 @@ PROMPT = (
     "ERA5 1990 to 2019 climatology for this cell at the valid time: {climatology} {unit}.\n\n"
     "Give your forecast in {unit}. The last line of your response must be 'ANSWER: <number>'."
 )
-NUMBER = r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?"
-ANSWER_LINE = re.compile(  # horizontal space only, so the number sits on the answer line
-    rf"^[ \t]*ANSWER[ \t]*:[ \t]*({NUMBER})[ \t]*(?:Pa|K)?[ \t]*\.?[ \t]*$",
-    re.MULTILINE | re.IGNORECASE,
-)
+UNITS = {  # WB2 name: the units a forecast may carry, each as a power of ten of the prompt's unit
+    "mean_sea_level_pressure": {"Pa": 0, "hPa": 2},
+    "2m_temperature": {"K": 0},
+}
 
 
 def prompt(item: dict) -> str:
@@ -37,20 +36,11 @@ def prompt(item: dict) -> str:
     return PROMPT.format(**{**item, "name": name, "unit": unit, "lines": lines})
 
 
-def last_line(reply: str) -> str:
-    """The reply's last non-empty line, with Markdown bold and code marks and the Unicode minus
-    read as plain text: the one line an answer may sit on, as the prompt asks (decision 0016)."""
-    plain = reply.replace("*", "").replace("`", "").replace("\u2212", "-")
-    lines = [line for line in plain.splitlines() if line.strip()]
-    return lines[-1] if lines else ""
-
-
-def answer(reply: str) -> float | None:
-    """The number on the reply's last non-empty line when that line is only the answer line;
-    only finite numbers count. None otherwise."""
-    found = ANSWER_LINE.match(last_line(reply))
-    value = float(found.group(1)) if found else None
-    return value if value is not None and math.isfinite(value) else None
+def answer(reply: str, variable: str) -> float | None:
+    """The number on the reply's last line when that line is only the answer line, with a unit
+    of the variable after it or none, in the variable's own unit (decision 0028). None
+    otherwise."""
+    return answer_line.answer(reply, UNITS[variable])
 
 
 def reward(

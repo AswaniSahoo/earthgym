@@ -4,10 +4,10 @@ ClimaQA clean set v1 as a verifiers v1 taskset.
 
 ## What an item asks
 
-One question from ClimaQA's expert-validated Gold split: 222 multiple choice and 128 cloze. The set
-leaves out items found verbatim in Silver (the paper's fine-tuning set), defective items, items
-that give their answer away, and multiple choice items with an "all of the above" or "none of the
-above" option, which loses its meaning once the options are shuffled (`EXCLUDING_FLAGS` in
+One question from ClimaQA's Gold split: 222 multiple choice, all marked as validated by the experts,
+and 128 cloze, whose file has no such mark. The set leaves out items found verbatim in Silver (the
+paper's fine-tuning set), defective items, items that give their answer away, and multiple choice
+items with an "all of the above" or "none of the above" option, which loses its meaning once the options are shuffled (`EXCLUDING_FLAGS` in
 `src/earthgym/climaqa/clean.py`; 2 items in `reports/climaqa/clean_v1_manifest.json`).
 
 The held-out split goes by item, since ClimaQA gives no source passage to group by:
@@ -44,3 +44,9 @@ Source: Rose-STL-Lab/ClimaQA at revision 3f084a0, arXiv 2410.16701. The items st
 The filter removes exact overlaps only. 21 kept items (12 MCQ, 9 cloze) are near matches of Silver
 that no human has ruled on yet; their ids are in `climaqa_v1/near_matches.json`, and the strict
 variant, 329 items, leaves them out.
+
+The scores are not a headline (decision 0028). My notes on one model's misses, which no expert has
+checked, call six multiple choice items flawed: 125, 204, 232, 238, 247 and 249, with wrong keys in
+232 and 247 (`reports/climaqa/runs/2026-10-30-gemini-3.8-flash-mcq-misses.md`). The cloze grader
+rejects right answers in other words, for example a synonym or a formula for a name
+(`reports/climaqa/runs/2026-10-30-gemini-3.8-flash-cloze-misses.md`).

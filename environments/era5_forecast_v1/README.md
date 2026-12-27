@@ -24,6 +24,9 @@ A perfect forecast earns b / floor where the floor binds, so the 72 items where 
 variable, 3 of them unwinnable) failed the gold check and left the set; on the 648 that remain a
 perfect forecast earns 1. Copying either baseline from the prompt earns 0.
 
+`era5_forecast_v1/answer_line.py` reads the reply. The forecast may carry its variable's unit: K for
+temperature, Pa or hPa for pressure, with hPa converted; any other unit is no answer (decision 0028).
+
 The WeatherBench 2 rules give the area-weighted RMSE and ACC that the reports show as reference
 metrics. They are not the reward.
 
@@ -53,3 +56,8 @@ attribution. The code is MIT (`LICENSE`).
 
 The baseline is picked with the truth known, so where one of the two is nearly exact little skill is
 left to earn (Limits in `reports/era5/items_v1_baselines.md`).
+
+The prompt shows one cell. IFS HRES starts from a global analysis, so its 0.5555 is not a ceiling a
+model can be expected to reach here. A linear rule on the same cell's history, fitted on the rest of
+2020, later dates included, earns 0.1393 (`reports/era5/2026-12-23-single-cell-ridge.md`); the true
+ceiling is unknown.

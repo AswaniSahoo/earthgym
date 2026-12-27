@@ -2,12 +2,13 @@
 
 
 def render_pair(
-    shown: dict, hidden: dict, env: str, hidden_name: str, flag: str, short: str, clause: str
+    shown: dict, hidden: dict, env: str, hidden_name: str, flag: str, short: str
 ) -> str:
     """Two runs of one environment side by side: the rules shown (the control), and an
-    ablation with them left out. The verdict is per question: near the ceiling either way, a
-    convention gap (most misses follow one careless reading), or room to learn. The two runs
-    must be of one model over the same items, each item once."""
+    ablation with them left out. Per question it gives the difference when the drop is under five
+    points, the count of misses that equal the answer of a careless reading when that is most of
+    them, or else room to learn. A match does not show why the model missed. The two runs must be
+    of one model over the same items, each item once."""
     if shown["model"] != hidden["model"]:
         raise ValueError(f"the runs are of different models: {shown['model']}, {hidden['model']}")
     if any(len(set(run["ids"])) != len(run["ids"]) for run in (shown, hidden)):
@@ -55,14 +56,16 @@ def render_pair(
         misses = h["n"] - round(h["accuracy"] * h["n"])
         head = f"- {r['question']}: {r['accuracy']:.3f} with the rules shown, "
         head += f"{h['accuracy']:.3f} {short}"
-        if r["accuracy"] - h["accuracy"] < 0.05:  # within five points: no real drop
-            lines.append(
-                f"{head}: near the ceiling either way, so the model fills in this rule itself."
-            )
+        drop = r["accuracy"] - h["accuracy"]
+        if drop < 0.05:
+            lines.append(f"{head}: a difference of {abs(drop):.3f}.")
         elif h.get("explained", 0) > misses / 2:
             lines.append(
-                f"{head}, and {h['explained']} of the {misses} misses follow a careless reading of "
-                f"the rule: a convention gap, {clause}."
+                f"{head}. {h['explained']} of the {misses} misses equal the answer of a careless "
+                "reading of the rule. A convention that the prompt leaves open is one possible "
+                "explanation; slips in the counting are another, and the scores do not tell them "
+                "apart. If it is the convention, an untested guess is that a policy would take it "
+                "from the reward in a few steps."
             )
         else:
             lines.append(f"{head}: room to learn.")

@@ -24,7 +24,7 @@ runs I was not watching. The decision records are written in my voice, and where
 choice was not mine at the time, it says so (the floor, in `docs/log.md`, 2026-10-30).
 
 My review of this work is in progress, so read those records as drafted, not as confirmed. As of
-2026-11-13, in the sheets of `docs/human-checks/`, I have answered 0 of the 27 decision records and
+2026-12-23, in the sheets of `docs/human-checks/`, I have answered 0 of the 28 decision records and
 checked 0 of the 30 ClimaQA items and 0 of the 56 leak pairs. This page changes as those fill in.
 
 ## How it was checked
@@ -35,7 +35,7 @@ checked 0 of the 30 ClimaQA items and 0 of the 56 leak pairs. This page changes 
   computes the cyclone keys, and NWS Phoenix's counts through `earthgym.heat.stats`, whose station
   reader and threshold conversion the heat keys in `earthgym.heat.policy` share. The heat check
   reads only Phoenix Sky Harbor, an insured site; the two index stations, which every heat key
-  reads, are checked against no published number (`tests/test_heat_reproduction.py:11`,
+  reads, are checked against no published number (`tests/test_heat_reproduction.py:9`,
   `src/earthgym/heat/items.py:14`). The rewards are each package's `contract.py`, not this code.
 - A separate reviewer agent (`.claude/agents/reviewer.md`; Claude Fable 5.1, and 5.2 from
   2026-11-13) reviews each phase before it closes: it runs the tests and the pipeline, checks
@@ -56,6 +56,6 @@ checked 0 of the 30 ClimaQA items and 0 of the 56 leak pairs. This page changes 
   items; the ClimaQA audit (`reports/climaqa/findings.json` and `SUMMARY.md`), which
   `earthgym.climaqa.audit` rewrites from the pinned download; and the reproductions above, whose
   tests skip without the pinned data. On 2026-11-19 both wrote those files byte for byte as
-  committed (`docs/reproduce.md`). A weekly CI job rebuilds the ERA5 and IBTrACS items from their
-  pinned sources and runs their reproductions; heat's NCEI files changed by 2026-11-02, so its
-  rebuild only warns.
+  committed (`docs/reproduce.md`). A weekly CI job rebuilds the ERA5, IBTrACS and heat items from
+  their pinned sources and runs their reproductions. Heat's part checked nothing from 2026-11-02
+  until its pin changed on 2026-12-23 (decision 0028).

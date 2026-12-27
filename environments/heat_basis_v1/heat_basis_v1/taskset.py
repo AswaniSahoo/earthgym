@@ -26,7 +26,8 @@ class HeatData(vf.TaskData):
 class HeatTask(vf.Task[HeatData]):
     @vf.reward(weight=1.0)
     async def exact(self, trace: vf.Trace) -> float:
-        return contract.reward(contract.answer(trace.last_reply), self.data.key)
+        value = contract.answer(trace.last_reply, self.data.question)
+        return contract.reward(value, self.data.key)
 
     async def validate(self, runtime) -> bool:
         """The gold check: the reference reply, through this task's own reward, scores 1.0

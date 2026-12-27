@@ -7,10 +7,10 @@ replies, run the same queries and pay the same reward.
 """
 
 import hashlib
-import math
-import re
 import sqlite3
 from time import monotonic
+
+from ibtracs_storm_v1 import answer_line
 
 QUESTIONS = {  # question: (what is asked, the rule that answers it)
     "ace": (
@@ -60,10 +60,6 @@ TOOLS_PROMPT = (  # tools mode: the rows sit behind the query tool, and no rule 
     "reply holds at most {max_rows} rows and {max_chars} characters.\n\n"
     "{statuses}\n\n"
     "{question} The last line of your final answer must be 'ANSWER: <number>'."
-)
-NUMBER = r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?"
-ANSWER_LINE = re.compile(  # horizontal space only, so the number sits on the answer line
-    rf"^[ \t]*ANSWER[ \t]*:[ \t]*({NUMBER})[ \t]*\.?[ \t]*$", re.MULTILINE | re.IGNORECASE
 )
 
 
@@ -149,40 +145,17 @@ def query(db: sqlite3.Connection, sql: str) -> str:
     return f"{text}\n{note}" if note else text
 
 
-def last_line(reply: str) -> str:
-    """The reply's last non-empty line, with Markdown bold and code marks and the Unicode minus
-    read as plain text: the one line an answer may sit on, as the prompt asks (decision 0016)."""
-    plain = reply.replace("*", "").replace("`", "").replace("\u2212", "-")
-    lines = [line for line in plain.splitlines() if line.strip()]
-    return lines[-1] if lines else ""
-
-
 def answer(reply: str) -> float | None:
-    """The number on the reply's last non-empty line when that line is only the answer line;
-    only finite numbers count. None otherwise."""
-    found = ANSWER_LINE.match(last_line(reply))
-    value = float(found.group(1)) if found else None
-    return value if value is not None and math.isfinite(value) else None
+    """The number on the reply's last line when that line is only the answer line, as written
+    and not as rounded (decision 0028). None otherwise."""
+    return answer_line.answer(reply, exact=True)
 
 
 def final_answer(reply: str) -> float | None:
     """A tools-mode answer: the answer line, as everywhere else, or a reply that is the number
     alone, the way an agent's final reply or submission often comes (decision 0023)."""
     value = answer(reply)
-    if value is not None or len([x for x in reply.splitlines() if x.strip()]) != 1:
-        return value
-    marks = r"[ \t*`]*"  # emphasis and code marks around the number, never inside it: not 2*3
-    found = re.fullmatch(
-        rf"{marks}({NUMBER}){marks}\.?{marks}", reply.strip().replace("\u2212", "-")
-    )
-    value = float(found.group(1)) if found else None
-    return value if value is not None and math.isfinite(value) else None
-
-
-def _tenths(value: float) -> int | None:
-    """value times 10 as an integer, when value has at most one decimal; else None."""
-    tenths = round(value * 10)
-    return tenths if abs(value * 10 - tenths) < 1e-6 else None
+    return answer_line.bare_number(reply, exact=True) if value is None else value
 
 
 def _roundings(key: float) -> set[int]:
@@ -199,7 +172,7 @@ def reward(question: str, value: float | None, key: float) -> float:
     if value is None:
         return 0.0
     if question == "ace":
-        return float(_tenths(value) in _roundings(key))
+        return float(value in {tenths / 10 for tenths in _roundings(key)})
     return float(value == key)
 
 

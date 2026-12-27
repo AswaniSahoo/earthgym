@@ -71,7 +71,9 @@ What the table says:
   model is ahead by +0.0087 (SE 0.0077), not significant at two standard errors, and a mixture
   weighted 0.67 toward persistence, fitted on a train split, does no better on the test split
   (`reports/era5/items_v1_baselines.md`). On this task the model shows no measurable skill
-  over a trivial statistical forecast, so the environment has headroom.
+  over a trivial statistical forecast. (Corrected 2026-12-23: this sentence went on to say "so the
+  environment has headroom". HRES's reward does not show that, because HRES starts from a global
+  analysis and the prompt shows one cell; see `reports/era5/2026-12-23-single-cell-ridge.md`.)
 - The model beats both free forecasts in RMSE everywhere except MSLP at 72 h, where it is a
   little worse than climatology (738.1 against 726.1 Pa).
 - The margins are small. At 24 h its temperature RMSE is 1.405 K against persistence's

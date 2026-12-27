@@ -30,7 +30,7 @@ class ForecastTask(vf.Task[ForecastData]):
     @vf.reward(weight=1.0)
     async def skill(self, trace: vf.Trace) -> float:
         d = self.data
-        forecast = contract.answer(trace.last_reply)
+        forecast = contract.answer(trace.last_reply, d.variable)
         return contract.reward(forecast, d.truth, d.persistence, d.climatology, d.floor)
 
     async def validate(self, runtime) -> bool:

@@ -11,7 +11,7 @@ that file at c1363fe. And Deer Valley 2019 is not the only index season with gap
 missing-value keys counted below are all Deer Valley 2019's (counted on 2026-11-19 over
 `heat_basis_v1.taskset.records()` with `earthgym.heat.report.careless`). The WeatherBench 2
 reproduction above runs `earthgym.era5.scores` on the pinned subsets; the ERA5 reward is the
-clipped skill score in `environments/era5_forecast_v1/era5_forecast_v1/contract.py:56-70`.
+clipped skill score in `environments/era5_forecast_v1/era5_forecast_v1/contract.py:46-60`.
 
 Context: the Codex review's finding 8, as `docs/roadmap.md` recorded it: the heat and storm item
 tests rebuild the items with the same code that made them, "which proves consistency, not

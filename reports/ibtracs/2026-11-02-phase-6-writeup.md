@@ -80,13 +80,18 @@ Claude Sonnet 5.5 on the same 300 items three ways
 | hurricane_hours | 100 | 1.000 | 0.130 | 0.250 |
 | all | 300 | 0.997 | 0.703 | 0.747 |
 
-- On ACE and peak category nothing moves: 1 item flips each way on ACE, and 1 flips to right
-  on peak category.
-- On hurricane hours, 16 items are right only in the react run and 4 only with the rows in the
-  prompt, an exact two-sided McNemar p of 0.012 (same file). That run differs from the prompt
-  run in two ways, the tool and react's system prompt, so the gain cannot be put on the tool.
-- The hours misses still follow a careless reading of the rule: 63 of the 75 in the react run
-  and 63 of the 87 with the rows in the prompt (same file).
+- ACE is right on 99 of 100 items in each run; between the last two, 1 item flips each way.
+  Peak category is right on 100 of 100 with the rules shown, 99 with them hidden and 100 in
+  the react run. (Corrected 2026-12-23: this said that the two do not change.)
+- On hurricane hours, 16 items are right only in the react run and 4 only with the rows in
+  the prompt, an exact two-sided McNemar p of 0.012 (same file). That run differs from the
+  prompt run in more than the tool: react's system prompt, its submit tool, and the replies
+  that count. Tools mode accepts the number alone, the prompt run only an answer line, and
+  all 25 right hours answers of the react run were the number alone (as were 96 of its 99
+  right ACE answers and 59 of its 100 right categories). So the comparison cannot isolate
+  the tool's contribution. (Corrected 2026-12-23: this named the system prompt only.)
+- Most hours misses equal one of two durations rounded to whole hours: 63 of the 75 in the react
+  run and 63 of the 87 with the rows in the prompt (same file).
 - Tool use, under react's prompt and its call for parallel tool calls: 645 queries, a median of
   2 an item and at most 6, no query error, no item at the 30-message limit of that version, and
   253 of the 300 submissions the number alone
@@ -97,21 +102,21 @@ Claude Sonnet 5.5 on the same 300 items three ways
 ## What this means for RL
 
 - For a model at this level, the react version adds no headroom on ACE or peak category: it
-  gets them right whether the rows are in the prompt or behind the tool. Hours stays low for
-  the reason it was low in Phase 4: without the rule, the counting convention is a guess
-  (decision 0011).
+  gets 99 or 100 of 100 right whether the rows are in the prompt or behind the tool. Hours
+  stays low, at 0.25. Neither run states the counting convention, which is one possible
+  explanation (decision 0011); the scores do not rule out slips in the counting.
 - What tools mode adds is a rollout whose transcript records how the model read the data,
-  every query and its reply, on the same items and with the same reward as the prompt version.
-  In the react run most items took a single tool turn, so few transcripts were long. How well a
-  small open model uses the tool is not measured here.
+  every query and its reply, on the same items and with the same rule for the number once it
+  is read. In the react run most items took a single tool turn, so few transcripts were
+  long. How well a small open model uses the tool is not measured here.
 
 ## Cost
 
-The react version: its probe $0.0862 at standard prices and its run $1.7107 through the Batch
-API. The tool loop: its probe $0.0792 and the stopped run $1.2735 for the tokens Inspect
-logged. The ledger stands at $12.2793 of the $20 budget. The account ran out of credit during
-the tool-loop run, so its bill and this ledger differ by an amount that is UNKNOWN here; the
-Console is the authority (`reports/spend.md`).
+The react version: its probe $0.0862 at standard prices and its run $1.7107 through the
+Batch API. The tool loop: its probe $0.0792 and the stopped run $1.2735 for the tokens
+Inspect logged. The ledger stands at $12.2793 of the $20 budget. The account ran out of
+credit during the tool-loop run. The actual bill is UNKNOWN here; the Console is the
+authority (`reports/spend.md`).
 
 ## Limits
 

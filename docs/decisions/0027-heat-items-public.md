@@ -2,6 +2,12 @@
 
 Date: 2026-11-13. Status: accepted, 2026-11-13. Amends 0018.
 
+Status note, 2026-12-23: decision 0028 narrows the UNKNOWN below. NOAA's public bucket, which its
+registry page puts under CC0-1.0, holds the same TMAX rows for 2015 to 2024 as the NCEI files the
+items came from, and the items rebuild from the bucket byte for byte. NCEI's own pages still name no
+licence. The heat rebuild from public sources works again, so the second consequence below no longer
+holds, and the pins in `STATIONS` now cover those rows, not the whole files.
+
 Context: decision 0018 kept the GHCN-Daily station files unpublished, because the NCEI sources it
 read (the product page, the readme and the ISO metadata) name no licence for GHCN-Daily and say
 nothing about redistribution. The heat items still show those stations' values, so making the

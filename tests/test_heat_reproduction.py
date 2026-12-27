@@ -2,8 +2,6 @@
 without it). Sources, checked on the live pages on 2026-11-01: weather.gov/psr/yearinreview2023
 and the Phoenix column of weather.gov/psr/ExtremeTemps (decision 0012)."""
 
-import hashlib
-
 import pytest
 
 from earthgym.heat import data, stats
@@ -16,7 +14,7 @@ pytestmark = pytest.mark.skipif(
 
 @pytest.fixture(scope="module")
 def tmax():
-    assert hashlib.sha256(PATH.read_bytes()).hexdigest() == data.STATIONS["USW00023183"][0]
+    assert data.content_sha256(PATH.read_bytes()) == data.STATIONS["USW00023183"]
     return data.read(PATH)
 
 

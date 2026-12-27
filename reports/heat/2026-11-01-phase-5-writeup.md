@@ -54,19 +54,20 @@ once with the policy terms alone, worded as a term sheet would put them
 - With the rules shown, all four misses are one extra day on a missed-days count.
 - With the terms alone, the model reads "reaches 110 F" as at or above and pays each event once
   without being told. Missed days fall to 0.89. The model misses 7 of the 8 items where a missing
-  index value decides the key, all Deer Valley 2019: on 6 its answer is the other reading of that
-  missing value, a convention the terms leave open, not a counting skill (decision 0013), and on
-  the seventh it is one day from that reading.
+  index value decides the key, all Deer Valley 2019: on 6 its answer equals the other reading of
+  that missing value, which the terms leave open (decision 0013), and on the seventh it is one day
+  from that reading. On 4 of those 6 it equals another misreading too, so a match does not show why
+  the model missed. (Corrected 2026-12-23: this ruled out a counting skill.)
 - No reply names a season (0 of 600), so the answers were counted, not recalled.
 
 ## What this means for RL
 
-As built, the environment is saturated for a model as strong as Sonnet 5.5, with the rules or
-with the terms alone, and the one gap that remains sits on one station-season. My untested guess is that
-a policy would take that convention from the reward in a few steps. Harder versions are in decision 0013's
-later list: an index with gaps in more than one season, the insurer's side of basis risk (days
-the index paid while the site was not hot), money amounts and deductibles, heat index triggers,
-and other cities.
+As built, the environment is saturated for a model as strong as Sonnet 5.5, with the rules or with
+the terms alone, and 7 of the 11 misses on missed days sit on one station-season. If the open
+convention is behind them, my untested guess is that a policy would take it from the reward in a
+few steps. Harder versions are in decision 0013's later list: an index with gaps in more than one
+season, the insurer's side of basis risk (days the index paid while the site was not hot), money
+amounts and deductibles, heat index triggers, and other cities.
 
 ## Cost
 
@@ -79,6 +80,8 @@ API's half price and without prompt caching (`reports/spend.md`).
 - Four stations in one metro area, ten seasons, and the policyholder's side of basis risk only.
 - NOAA names no licence for GHCN-Daily, and the pinned station files live only on this machine,
   since NCEI rewrites them daily; with the terms unclear they are not published (decision 0018).
+  (Corrected 2026-12-23: NOAA's public bucket holds the same rows under CC0-1.0, and the items
+  rebuild from it; decision 0028.)
 
 ## Reproduce
 

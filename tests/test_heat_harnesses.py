@@ -85,4 +85,4 @@ def test_both_harnesses_pay_the_same_on_every_item():
         d = task.data
         for reply in (f"ANSWER: {d.key}", f"ANSWER: {d.key + 1}", "no answer"):
             paid = asyncio.run(task.exact(SimpleNamespace(last_reply=reply)))
-            assert paid == contract.reward(contract.answer(reply), d.key)
+            assert paid == contract.reward(contract.answer(reply, d.question), d.key)

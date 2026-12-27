@@ -17,7 +17,9 @@ REPORT = Path("reports/era5/items_v1_baselines.md")
 BASELINES = {
     "persistence": lambda item: item["history"][-1],
     "climatology": lambda item: item["climatology"],
-    "always-climatology policy": lambda item: contract.answer(f"ANSWER: {item['climatology']}"),
+    "always-climatology policy": lambda item: contract.answer(
+        f"ANSWER: {item['climatology']}", item["variable"]
+    ),
     "IFS HRES": lambda item: item["hres"],
     "midpoint": lambda item: (item["history"][-1] + item["climatology"]) / 2,
 }

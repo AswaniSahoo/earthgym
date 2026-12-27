@@ -133,17 +133,21 @@ def test_pair_report_puts_both_runs_side_by_side_with_a_plain_rl_line():
     assert "| ace | ACE over every row | 30 |" in text
     assert "almost no signal" in text and "room to learn" in text
     close = report.render_pair(shown, summary(0.98, {"ace": 0.97}))
-    assert "near the ceiling" in close and "room to learn" not in close
+    assert "0.970 hidden: a difference of 0.020." in close and "room to learn" not in close
 
 
-def test_pair_report_names_a_convention_gap_per_question():
+def test_pair_report_counts_the_matching_misses_per_question():
     shown = summary(0.997, {"ace": 0.99, "hurricane_hours": 1.0})
     traps = {"hurricane_hours": {"each row's status holds until the next row": 41}}
     hidden = summary(0.56, {"ace": 0.99, "hurricane_hours": 0.13}, traps, {"hurricane_hours": 57})
     text = report.render_pair(shown, hidden)
-    assert "- ace: 0.990 with the rules shown, 0.990 hidden: near the ceiling either way" in text
-    assert "57 of the 87 misses follow a careless reading" in text and "convention gap" in text
-    assert "an untested guess" in text
+    assert "- ace: 0.990 with the rules shown, 0.990 hidden: a difference of 0.000." in text
+    assert "57 of the 87 misses equal the answer of a careless reading" in text
+    # what was seen, not how the model got there
+    assert "one possible explanation" in text and "fills in" not in text
+    assert "rounded to whole hours before they are compared" in text
+    assert "an untested guess" in text and "in a few steps" in text
+    assert "constant offset" not in text  # the misses run from 30 hours short to 57 too long
     assert "room to learn" not in text
     assert "name the storm or its season: 2 of 300 with the rules shown, 2 hidden" in text
 
@@ -288,9 +292,12 @@ def test_flips_count_the_items_each_run_alone_gets_right_with_an_exact_mcnemar_p
     tools = [{"id": i["id"], "reward": float(1 <= k < 18)} for k, i in enumerate(items)]
     # q: item 0 is right with the rows in the prompt only; items 5 to 17 with the tool only
     assert report.flips(hidden, tools, items) == {
-        "q": {"prompt_only": 1, "tool_only": 13, "p": pytest.approx(2 * 15 / 2**14)},
-        "r": {"prompt_only": 0, "tool_only": 0, "p": 1.0},
+        "q": {"prompt_only": 1, "tool_only": 13, "p": pytest.approx(2 * 15 / 2**14)}
+        | {"tool_right": 17, "bare": 0},
+        "r": {"prompt_only": 0, "tool_only": 0, "p": 1.0, "tool_right": 0, "bare": 0},
     }
+    alone = [r | {"bare": k % 2 == 0} for k, r in enumerate(tools)]  # items 2, 4 to 16 are right
+    assert report.flips(hidden, alone, items)["q"]["bare"] == 8
     with pytest.raises(ValueError, match="not over the same items"):
         report.flips(hidden, tools[:-1], items)
 
@@ -300,9 +307,11 @@ def test_tools_report_lists_the_flips_when_given_them():
     hidden = summary(0.7, {"ace": 0.99, "peak_category": 0.99, "hurricane_hours": 0.13})
     tools = summary(0.75, {"ace": 0.99, "peak_category": 1.0, "hurricane_hours": 0.25})
     flips = {
-        "ace": {"prompt_only": 1, "tool_only": 1, "p": 1.0},
-        "peak_category": {"prompt_only": 0, "tool_only": 1, "p": 1.0},
-        "hurricane_hours": {"prompt_only": 4, "tool_only": 16, "p": 0.0118},
+        "ace": {"prompt_only": 1, "tool_only": 1, "p": 1.0, "tool_right": 99, "bare": 96},
+        "peak_category": {"prompt_only": 0, "tool_only": 1, "p": 1.0}
+        | {"tool_right": 100, "bare": 59},
+        "hurricane_hours": {"prompt_only": 4, "tool_only": 16, "p": 0.0118}
+        | {"tool_right": 25, "bare": 25},
     }
     text = report.render_tools(shown, hidden, tools | {"tools": True}, flips)
     assert (
@@ -311,6 +320,9 @@ def test_tools_report_lists_the_flips_when_given_them():
     )
     assert "| hurricane_hours | 4 | 16 | 0.012 |" in text
     assert "exact two-sided McNemar test" in text
+    # a scoring difference the counts carry: only tools mode reads a number with no label
+    assert "| question | right with the tool | of them the number alone |" in text
+    assert "| hurricane_hours | 25 | 25 |" in text
     assert "| question | right only" not in report.render_tools(
         shown, hidden, tools | {"tools": True}
     )
@@ -369,7 +381,8 @@ def test_tools_report_names_a_second_difference_between_the_runs_when_there_is_o
     tools = summary(0.75, {"ace": 0.99, "peak_category": 1.0, "hurricane_hours": 0.25})
     tools |= {"tools": True}
     plain = report.render_tools(shown, hidden, tools)
-    assert "so the one difference is where the rows are" in plain
+    assert "They differ in where the rows are. They" in plain and "one difference" not in plain
     text = report.render_tools(shown, hidden, tools, also="react's system prompt")
-    assert "so the one difference" not in text
-    assert "They differ in where the rows are and in react's system prompt" in text
+    assert "They differ in where the rows are and in react's system prompt." in text
+    for said in (plain, text):
+        assert "tools mode also accepts a reply that is the number alone" in said

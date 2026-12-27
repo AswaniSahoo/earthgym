@@ -75,15 +75,17 @@ authorizer keeps it read-only.
 
 Consequences:
 
-- The react version, Claude Sonnet 5.5 on all 300 items (Batch API, $1.7107 in
-  `reports/spend.md`), scores 0.747, against 0.703 with the rows in the prompt and the rule left
-  out: 0.990 on ACE and 1.000 on peak category, as before, and 0.250 on hurricane hours against
-  0.130. On hours, 16 items are right only in that run and 4 only with the rows in the prompt
-  (exact two-sided McNemar p 0.012). It made 645 queries, a median of 2 an item and at most 6,
-  with no query error and no item at its 30-message limit, and 253 of its 300 submissions were
-  the number alone (`reports/ibtracs/2026-11-02-claude-sonnet-5-5-tools-react.md`,
-  `reports/ibtracs/2026-11-02-rows-in-prompt-vs-tool-react.md`). Those numbers hold under
-  react's prompt, which the prompt runs did not have, so the hours gain is not the tool's alone.
+- The react version, Claude Sonnet 5.5 on all 300 items (Batch API, $1.7107 in `reports/spend.md`),
+  scores 0.747, against 0.703 with the rows in the prompt and the rule left out: 0.990 on ACE, as
+  before, 1.000 on peak category against 0.990, and 0.250 on hurricane hours against 0.130. On
+  hours, 16 items are right only in that run and 4 only with the rows in the prompt (exact
+  two-sided McNemar p 0.012). It made 645 queries, a median of 2 an item and at most 6, with no
+  query error and no item at its 30-message limit, and 253 of its 300 submissions were the number
+  alone (`reports/ibtracs/2026-11-02-claude-sonnet-5-5-tools-react.md`,
+  `reports/ibtracs/2026-11-02-rows-in-prompt-vs-tool-react.md`). Those numbers hold under react's
+  prompt, which the prompt runs did not have, and tools mode alone accepts a number with no label,
+  so the comparison cannot isolate the tool's contribution. (Corrected 2026-12-23: this named the
+  prompt only and gave peak category "as before".)
 - The tool loop's run (Batch API, from 02:50 UTC) stopped at 225 of 300 items: the API refused
   further batches with "Your credit balance is too low to access the Anthropic API." That text
   is in the run's console output (`logs/2026-11-02-ibtracs-tools-loop-run.out`, not in git); in
@@ -125,17 +127,16 @@ Consequences:
   `--env.agent.max-turns 14`, the budget of Inspect's `turn_limit`.
 - In the react version, its system prompt asked the model to report its answer with `submit()`
   (`inspect_ai/agent/_types.py:20-22`). A 6-item probe of the hours question (Claude Sonnet 5.5,
-  standard API, 2026-11-02, $0.0862 in `reports/spend.md`) showed what that does: every reply
-  made two queries, and five of the six then submitted the number alone ("9", "129", "75", "60",
-  "24"), which the answer-line rule scores 0; the sixth ended in an answer line. So tools mode,
-  and only tools mode, also accepts a final reply that is the number alone
-  (`contract.final_answer`, in both harnesses), with emphasis marks around the number but none
-  inside it, so `2*3` is no answer. Re-scored that way all 6 answers parse, and all 6 are short of
-  the key by 3 or 6 hours: the convention gap of the rules-hidden run (decision 0011), which the
-  tool does not close. That probe's committed results
+  standard API, 2026-11-02, $0.0862 in `reports/spend.md`) showed what that does: every reply made
+  two queries, and five of the six then submitted the number alone ("9", "129", "75", "60", "24"),
+  which the answer-line rule scores 0; the sixth ended in an answer line. So tools mode, and only
+  tools mode, also accepts a final reply that is the number alone (`contract.final_answer`, in both
+  harnesses), with emphasis marks around the number but none inside it, so `2*3` is no answer.
+  Re-scored that way all 6 answers parse, and all 6 are short of the key by 3 or 6 hours, as 55 of
+  the 87 misses of the rules-hidden run are (decision 0011). That probe's committed results
   (`reports/ibtracs/results/2026-11-02-ibtracs-tools-claude-sonnet-5-5-probe.jsonl`) hold the
-  answer-line scoring of the time, with the five bare numbers unparsed; the rewards are the same,
-  0 of 6. The tool-loop probe ($0.0792) ended all six replies in an answer line, with the same six
+  answer-line scoring of the time, with the five bare numbers unparsed; the rewards are the same, 0
+  of 6. The tool-loop probe ($0.0792) ended all six replies in an answer line, with the same six
   answers.
 - Each tools-mode task carries its rows in its data, a median of 2,862 bytes and 7,660 at most,
   so they are in verifiers' `traces.jsonl` and in Inspect's sample metadata and store.

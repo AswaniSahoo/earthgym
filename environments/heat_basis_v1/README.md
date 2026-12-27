@@ -23,7 +23,8 @@ The held-out split goes by season, so every station's readings for a season fall
 
 ## Reward
 
-`heat_basis_v1/contract.py`: 1 for the exact count, else 0.
+`heat_basis_v1/contract.py`: 1 for the exact count, else 0. `heat_basis_v1/answer_line.py` reads the
+reply: the count may carry its question's unit, days or events (decision 0028).
 
 ## How to run
 
@@ -33,19 +34,21 @@ From the repo root, with a model behind an OpenAI-compatible server for `vf-eval
       --client.base-url http://127.0.0.1:8080/v1
     uv run inspect eval src/earthgym/heat/tasks.py@heat_basis --model <provider/model>
     uv run vf-validate heat-basis-v1 --runtime.type subprocess   # the gold check
-    uv run python -m earthgym.heat.data                          # about 2.9 MB of pinned station files
+    uv run python -m earthgym.heat.data                          # about 2.9 MB of station files
     uv run python -m earthgym.heat.items                         # rebuild the items
 
 `-T rules=false` shows the policy terms alone. The items' sha256 is in
-`reports/heat/items_v1_manifest.json`.
+`reports/heat/items_v1_manifest.json`, with each station's pin: the sha256 of its TMAX rows for 2015
+to 2024, so a later file passes while those rows are unchanged (decision 0028).
 
 ## Data and licence
 
 GHCN-Daily, NOAA NCEI. NOAA's metadata page asks for two citations and disclaims any warranty, and
-it names no licence. `heat_basis_v1/NOTICE` carries the citations and that disclaimer. The code is
-MIT (`LICENSE`). The items show these four stations' daily maxima for 40 station-seasons, and they
-are public with the repository since 2026-11-13. The raw station files are not published (decision
-0027).
+it names no licence. NOAA's public bucket on AWS, whose rows for these stations and years are the
+ones the items came from, gives the data under CC0-1.0 (decision 0028). `heat_basis_v1/NOTICE`
+carries the citations and that disclaimer. The code is MIT (`LICENSE`). The items show these four
+stations' daily maxima for 40 station-seasons, and they are public with the repository since
+2026-11-13. The raw station files are not published (decision 0027).
 
 ## Known limits
 

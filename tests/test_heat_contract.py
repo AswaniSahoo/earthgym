@@ -36,8 +36,8 @@ def test_each_question_carries_its_own_rule_with_its_numbers():
 
 
 def test_answer_takes_the_last_answer_line_and_the_reward_is_exact():
-    assert contract.answer("Counting.\nANSWER: 12\nANSWER: 13.") == 13.0
-    assert contract.answer("13 days") is None
+    assert contract.answer("Counting.\nANSWER: 12\nANSWER: 13.", "events") == 13.0
+    assert contract.answer("13 days", "trigger_days") is None
     assert contract.reward(13.0, 13) == 1.0
     assert contract.reward(12.0, 13) == contract.reward(None, 13) == 0.0
 

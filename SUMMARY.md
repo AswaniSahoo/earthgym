@@ -14,8 +14,11 @@ in seven phases from 2026-10-30 to 2026-11-03, with the report each number comes
   go to a human: the keyed option repeated in the question, a cloze answer repeated outside the
   blank, several masks for one answer, "all/none of the above" options, and repeated questions
   within a split, noting when the keyed answer text differs.
-- The 43 leaked Gold questions are 17 multiple choice, 9 cloze and 17 freeform; the 6 across tasks
-  are 2 multiple choice and 4 freeform (`reports/climaqa/SUMMARY.md`, Findings).
+- The 43 leaked Gold questions are 17 multiple choice, 9 cloze and 17 freeform. The 5 that match
+  word for word only in another Silver task are 1 multiple choice and 4 freeform, which makes 48
+  distinct questions. The 39 multiple choice and freeform ones all have `Validation=True`; the cloze
+  file has no such column. The audit lists 6 across tasks, because gold/mcq/2 leaks both ways
+  (`reports/climaqa/SUMMARY.md`, Findings).
 - The Gold multiple choice and freeform files still hold the items the experts rejected
   (`Validation=False`: 47 multiple choice, 20 freeform). The authors' evaluation notebooks keep only
   `Validation=True`, which matches the paper's counts, so any other loader has to filter the same
@@ -28,12 +31,17 @@ in seven phases from 2026-10-30 to 2026-11-03, with the report each number comes
 [Write-up](reports/climaqa/2026-11-01-phase-2-writeup.md); both models in
 `reports/climaqa/2026-11-01-sonnet-vs-gemini.md`.
 
+- These scores are kept for the record and are not a headline: the environment's own notes call six
+  items flawed (among them wrong keys in gold/mcq/232 and 247), and its cloze grader rejects right
+  answers (`reports/climaqa/runs/2026-10-30-gemini-3.8-flash-mcq-misses.md` and
+  `-cloze-misses.md`, decision 0028).
 - Clean set v1 keeps 350 items after removing exact overlaps with Silver; 21 near matches stay in,
   unresolved (`reports/climaqa/clean_v1_manifest.json`). On the strict variant without them, 329
   items, the scores barely move: multiple choice 0.871 for both models, cloze 0.739 against 0.513.
-- Multiple choice: Gemini 3.8 Flash and Claude Sonnet 5.5 both score 0.874 and tie item for item (6
-  items each that only one model got right, McNemar p 1.0). Cloze: 0.742 against 0.508; on 18 of
-  Sonnet's 63 misses the last line alone is the key, and crediting those still leaves 0.648.
+- Multiple choice: Gemini 3.8 Flash and Claude Sonnet 5.5 each score 194 of 222, 0.874. 188 items
+  are right for both, 22 wrong for both, and 6 right for each model alone (McNemar p 1.0). Cloze:
+  0.742 against 0.508; on 18 of Sonnet's 63 misses the last line alone is the key, and crediting
+  those still leaves 0.648.
 - Both models give the same wrong answer on 18 multiple choice and 11 cloze items: candidates for a
   wrong key, for the expert review.
 
@@ -47,10 +55,19 @@ in seven phases from 2026-10-30 to 2026-11-03, with the report each number comes
   RMSE, ACC and bias values, both variables at 24, 48 and 72 h, agree to float32 precision, the
   largest relative difference 3.0e-9 (`reports/era5/2026-11-13-wb2-reproduction-leads-and-t2m.md`).
 - 648 ERA5 point forecasts pass the gold check, of 720 drawn (decision 0021). Against the midpoint,
-  item by item, Sonnet 5.5 is higher on 121, lower on 89 and tied on 438: no measurable skill over a
-  trivial statistical forecast. IFS HRES earns 0.34 to 0.71 per variable and lead. The model used no
-  extended thinking (`reports/era5/2026-11-01-claude-sonnet-5-5.md`; baselines, with a mixture
-  fitted on a train split, in `reports/era5/items_v1_baselines.md`).
+  item by item, Sonnet 5.5 is higher on 121, lower on 89 and tied on 438. The mean difference is
+  +0.0102, with a clustered standard error of 0.0088: no clear difference from a trivial statistical
+  forecast was detected. The model used no extended thinking
+  (`reports/era5/2026-11-01-claude-sonnet-5-5.md`; baselines, with a mixture fitted on a train
+  split, in `reports/era5/items_v1_baselines.md`).
+- A linear rule on the numbers the prompt shows, its weights fitted on the same cell's 2020 record,
+  earns 0.1393 (SE 0.0104), against 0.1175 for the midpoint and 0.1277 for Sonnet. No clear
+  difference from Sonnet was detected, and its lead over the midpoint shrinks at a heavier penalty.
+  The fit leaves out every value that another item is scored on but uses dates after the item's, so
+  the estimate is retrospective (`reports/era5/2026-12-23-single-cell-ridge.md`).
+- IFS HRES earns 0.34 to 0.71 per variable and lead, but it starts from a global analysis and the
+  prompt shows one grid cell. Its reward says what the weather allowed, not how much a better model
+  could earn from this prompt, which is unknown.
 
 ## Phase 4: counting hurricanes by NOAA's rules
 
@@ -58,8 +75,11 @@ in seven phases from 2026-10-30 to 2026-11-03, with the report each number comes
 
 - Beside the ACE figures, the counting code reproduces NCEI's 18 named storms, 11 hurricanes, 5
   major and 2 category 5 hurricanes for 2024 (`reports/ibtracs/2026-11-01-ncei-reproduction.md`).
-- With the rules hidden, ACE and peak category stay at 0.99. Hours at hurricane strength fall to
-  0.13, and 63 of the 87 misses follow a duration reading, a convention the question does not state
+- With the rules hidden, hours at hurricane strength change the most, from 100 right of 100 to 13;
+  peak category goes from 100 to 99, and ACE is 99 both times. The category items test less than
+  they seem to: ignoring a row's status gives all 100 keys as well. Of the 87 hours misses, 63
+  equal one of two durations rounded to whole hours, and 24 equal neither. The question does not
+  say which convention it wants, which is one possible explanation
   (`reports/ibtracs/2026-11-01-rules-shown-vs-hidden.md`).
 - Without a name or year in the prompt, 2 of 300 rules-shown replies and 4 of 300 rules-hidden ones
   still name the storm or its season (same report).
@@ -72,23 +92,26 @@ in seven phases from 2026-10-30 to 2026-11-03, with the report each number comes
   at 100 F, and 145 days at 100 F in 2020 (`reports/heat/2026-11-01-nws-phoenix-reproduction.md`).
 - The basis risk is in the data: with Scottsdale's airport as the index, the urban core at Sky
   Harbor has 7 to 42 days a season at 110 F that the index misses (decision 0013).
-- With the policy terms alone, missed days drop from 0.96 to 0.89. The model misses 7 of the 8 items
-  where a missing index value decides the key, all at Deer Valley in 2019: on 6 its answer is the
-  other reading of that missing value, which the terms leave open, and on the seventh it is one day
-  from that reading (`reports/heat/2026-11-01-rules-shown-vs-terms-only.md`).
+- With the policy terms alone, missed days drop from 0.96 to 0.89. The model misses 7 of the 8
+  items where a missing index value decides the key, all at Deer Valley in 2019: on 6 its answer
+  equals the other reading of that missing value, which the terms leave open (on 4 of these it
+  equals another misreading too), and on the seventh it is one day from that reading
+  (`reports/heat/2026-11-01-rules-shown-vs-terms-only.md`).
 
 ## Phase 6: the storm's rows behind a query tool
 
 [Write-up](reports/ibtracs/2026-11-02-phase-6-writeup.md).
 
-- Tools mode asks the same 300 IBTrACS items with the rule left out and each storm's rows behind one
-  read-only SQL tool (decision 0023). A first version, run under Inspect's react agent, scores 0.747
-  on Sonnet 5.5 against 0.703 with the rows in the prompt: ACE and peak category stay at 0.99 and
-  1.00, and hours rise from 0.13 to 0.25, with 16 items right only in that run and 4 only with the
-  rows in the prompt, an exact McNemar p of 0.012
-  (`reports/ibtracs/2026-11-02-rows-in-prompt-vs-tool-react.md`). React's system prompt is a second
-  difference from the prompt run, so that gain is not the tool's alone
-  (`docs/reviews/phase-6-tools.md`, M1).
+- Tools mode asks the same 300 IBTrACS items with the rule left out and each storm's rows behind
+  one read-only SQL tool (decision 0023). A first version, run under Inspect's react agent, scores
+  0.747 on Sonnet 5.5 against 0.703 with the rows in the prompt. ACE is 99 of 100 again, peak
+  category goes back from 99 to 100, and hours rise from 13 to 25, with 16 items right only in that
+  run and 4 only with the rows in the prompt, an exact McNemar p of 0.012
+  (`reports/ibtracs/2026-11-02-rows-in-prompt-vs-tool-react.md`). The comparison cannot isolate the
+  tool's contribution. React also has a system prompt and a submit tool
+  (`docs/reviews/phase-6-tools.md`, M1), and tools mode accepts a number with no label, which the
+  prompt runs do not: 253 of the 300 submissions, 180 of the 224 right ones, and all 25 right hours
+  answers were the number alone.
 - Tools mode now runs as a plain tool loop in both harnesses. Its Sonnet run has no reported result
   until it finishes.
 
@@ -125,29 +148,39 @@ parseable answer.
 
 ## What it means for RL
 
-- The exact-answer environments of Phases 4 and 5 are saturated for a model as strong as Sonnet 5.5:
-  told the rules, it gets nearly every item right, so nearly every rollout earns the same reward.
-  Not told them, it still applies NOAA's ACE convention, the Saffir-Simpson scale and the policy's
-  thresholds. What remains is convention: hours at hurricane strength, short by a constant 3 or 6
-  hours, and a missing index value, which matters only at Deer Valley in 2019. My untested guess is
-  that a policy would take either from the reward in a few steps; no training run has checked it.
+- The exact-answer environments of Phases 4 and 5 are saturated for a model as strong as Sonnet
+  5.5: told the rules, it gets nearly every item right, so nearly every rollout earns the same
+  reward. Not told them, it still gets 0.99 or more on ACE, peak category, trigger days and payout
+  events; how it gets there was not looked at. Two questions lose more. One is hours at hurricane
+  strength: 55 of the 87 misses are three or six hours short, the rest run from 30 hours short to
+  57 too long, and 63 equal one of two durations rounded to whole hours. The other is missed days,
+  where 7 of the 11 misses are at Deer Valley in 2019, the one season where a missing index value
+  changes the key. A convention that the prompt leaves open is one possible explanation for both;
+  slips in the counting are another, and the scores do not tell them apart. If it is the
+  convention, my untested guess is that a policy would take it from the reward in a few steps; no
+  training run has checked it.
 - In its first version, tools mode adds no headroom for Sonnet 5.5 on ACE or peak category. What it
-  adds is a rollout whose transcript records how the model read the data, on the same items and with
-  the same reward as the prompt version.
-- The forecasting environment of Phase 3 is far from saturated, with no skill yet to build on.
+  adds is a rollout whose transcript records how the model read the data, on the same items and
+  with the same rule for the number once it is read. The two modes do not accept the same replies:
+  tools mode also takes the number alone.
+- In the forecasting environment of Phase 3 no language model tested here has shown skill over a
+  trivial forecast. How much one could is unknown: the prompt shows one cell, and the one rule fitted
+  to such a cell so far earns 0.1393, about 0.02 more than the trivial forecast.
 
 ## Spend
 
 $12.2793 of a managed $20 budget on the Anthropic key over 16 runs (a probe projected each run's
 cost before it started; the ledger is checked after each run), probes included, all through the
 Batch API but the two Phase 6 probes (`reports/spend.md`). Sonnet 5.5 is the only paid model
-(decision 0010). The account ran out of credit during the last run, at a ledger total under $20, so
-the account's bill and this ledger differ by an amount that is UNKNOWN here. The small models ran on
-Kaggle's free GPUs. The Gemini 3.8 Flash runs on Vertex AI are separate and stay as recorded in
-their reports; no Vertex AI or Gemini calls are made from 2026-11-01.
+(decision 0010). The account ran out of credit during the last run, at a ledger total under $20.
+That says nothing about the bill, since the credit it started with is not recorded. The actual bill
+is UNKNOWN here. The small models ran on Kaggle's free GPUs. The Gemini 3.8 Flash runs on Vertex AI
+are separate and stay as recorded in their reports; no Vertex AI or Gemini calls are made from
+2026-11-01.
 
 ## Limits
 
-- One run per model and condition, with no seed: the run-to-run spread is not measured, and one
-  Phase 4 storm drew two different hours answers from the same model.
+- One run per model and condition. The evaluation runs of Phases 2 to 6 and of the small models set
+  no seed, and the GRPO result is one training run with one seed, 3407. So the run-to-run spread is
+  not measured, and one Phase 4 storm drew two different hours answers from the same model.
 - One paid model on the Anthropic key; the Gemini numbers come from runs that cannot be repeated.

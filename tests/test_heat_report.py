@@ -141,12 +141,13 @@ def test_a_terms_only_log_says_so_and_counts_explained_misses(tmp_path):
     assert "the rules-shown run is the control" in text and "not run here" not in text
 
 
-def test_a_small_drop_that_one_reading_explains_is_a_convention_gap():
+def test_a_small_drop_whose_misses_mostly_match_a_reading_says_so():
     q = {"question": "missed_days", "n": 100, "accuracy": 0.96, "traps": {}, "explained": 0}
     shown = {"model": "m/x", "n": 100, "reward": 0.96, "questions": [q], "ids": ["a"]}
     h = q | {"accuracy": 0.89, "traps": {"missing index days left out": 6}, "explained": 6}
     text = report.render_pair(shown, shown | {"reward": 0.89, "questions": [h]})
-    assert "6 of the 11 misses follow a careless reading" in text and "convention gap" in text
+    assert "6 of the 11 misses equal the answer of a careless reading" in text
+    assert "one possible explanation" in text
     assert "constant offset" not in text and "in a few steps" in text
     assert "an untested guess" in text
 

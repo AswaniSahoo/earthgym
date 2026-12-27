@@ -12,20 +12,27 @@ its code ("The source code is publicly available at" github.com/Rose-STL-Lab/gen
 gives correspondence to Rose Yu and Taylor Berg-Kirkpatrick. Its dataset link,
 `UCSD-GENIE/ClimaQA`, redirects to `Rose-STL-Lab/ClimaQA`.
 
-**Title:** 43 Gold test questions appear verbatim in the Silver training set
+**Title:** 43 Gold test questions appear verbatim in the released Silver set
 
 [In my own words: one or two sentences on who I am and why I looked at the dataset.]
 
 On the Hugging Face dataset `Rose-STL-Lab/ClimaQA` at revision `3f084a0202c6260e588fb5b681d2e4ec859a3845`:
 
-- 43 questions of the expert-validated Gold set (`Validation` True) appear word for word, with
-  case and whitespace folded, in the Silver set of the same task: 17 multiple choice, 9 cloze and
-  17 freeform. For 29 of them the answer is the same as well; for 14 it differs.
-- 6 more Gold questions appear in the Silver set of another task.
+- 43 Gold questions appear word for word, with case and whitespace folded, in the Silver set of the
+  same task: 17 multiple choice, 9 cloze and 17 freeform. The multiple choice and freeform ones all
+  have `Validation` True; the Gold cloze file has no `Validation` column.
+- I compared each answer with the Silver copies in the same task: the text of the keyed option for
+  multiple choice and the answer itself for cloze and freeform, with case and whitespace folded and
+  with the punctuation at its ends removed. For 29 questions every copy has the same text; for 14 at
+  least one copy has another. That is a difference in wording, not a finding that the answers
+  disagree: for gold/mcq:287 it is "Warm conveyor belt (WCB)" against "Warm conveyor belt".
+- 5 more Gold questions match word for word only in the Silver set of another task, 48 distinct
+  questions in all.
 - The paper fine-tunes on Silver and evaluates on Gold: "we fine-tune LLaMA3.1-8B-Instruct and
   Mistral-7B-v0.3-Instruct on the ClimaQA-Silver dataset ... We then evaluate the impact of this
   task-specific fine-tuning by assessing the models’ performance on the ClimaQA-Gold dataset"
-  (arXiv 2410.16701v2). The ft-silver results include these items.
+  (arXiv 2410.16701v2). What I report is an overlap in the released splits. I cannot tell from
+  the paper or the files which rows the fine-tuning or its evaluation used.
 - The Gold multiple-choice and freeform files also hold the rows the experts rejected
   (`Validation` False: 47 multiple choice, 20 freeform). The evaluation notebooks keep only
   `Validation` True, which matches the paper's counts, but a loader that reads the files directly
@@ -40,7 +47,7 @@ writes `reports/climaqa/findings.json` with every pair below).
 
 ### Gold questions found in the same task's Silver set (43)
 
-| Gold item | Silver items | answer |
+| Gold item | Silver items | answer text |
 |---|---|---|
 | gold/cloze:0 | silver/cloze:86 | same |
 | gold/cloze:6 | silver/cloze:566, silver/cloze:885 | same |
@@ -86,7 +93,7 @@ writes `reports/climaqa/findings.json` with every pair below).
 | gold/mcq:240 | silver/mcq:844 | same |
 | gold/mcq:287 | silver/mcq:50, silver/mcq:281 | differs |
 
-### Gold questions found in another task's Silver set (6)
+### Gold questions found in another task's Silver set (6, of which gold/mcq:2 is also above)
 
 | Gold item | Silver items |
 |---|---|

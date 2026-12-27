@@ -47,7 +47,7 @@ def probe_ids(rows: list[dict] | None = None, n: int = 2) -> list[str]:
 def forecast_scorer():
     async def score(state: TaskState, target: Target) -> Score:
         m = state.metadata
-        forecast = contract.answer(state.output.completion)
+        forecast = contract.answer(state.output.completion, m["variable"])
         value = contract.reward(
             forecast, m["truth"], m["persistence"], m["climatology"], m["floor"]
         )

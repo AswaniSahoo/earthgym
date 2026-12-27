@@ -49,7 +49,7 @@ def probe_ids(rows: list[dict] | None = None, n: int = 2) -> list[str]:
 @scorer(metrics=[mean(), stderr()])
 def heat_scorer():
     async def score(state: TaskState, target: Target) -> Score:
-        value = contract.answer(state.output.completion)
+        value = contract.answer(state.output.completion, state.metadata["question"])
         return Score(
             value=contract.reward(value, state.metadata["key"]),
             answer="" if value is None else str(value),

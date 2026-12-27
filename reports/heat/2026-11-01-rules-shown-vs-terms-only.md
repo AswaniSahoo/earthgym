@@ -31,9 +31,9 @@ Wrong answers in the terms only run that equal a careless reading of the rule:
 
 With the rules shown the model is right on 296 of 300 items. That run is the control: nearly every rollout earns the same reward, so an RL policy this strong gets almost no signal to learn from. Per question, against terms only:
 
-- trigger_days: 1.000 with the rules shown, 0.990 with terms only: near the ceiling either way, so the model fills in this rule itself.
-- events: 1.000 with the rules shown, 1.000 with terms only: near the ceiling either way, so the model fills in this rule itself.
-- missed_days: 0.960 with the rules shown, 0.890 with terms only, and 6 of the 11 misses follow a careless reading of the rule: a convention gap, and, as an untested guess, one a policy would take from the reward in a few steps rather than learn as a skill.
+- trigger_days: 1.000 with the rules shown, 0.990 with terms only: a difference of 0.010.
+- events: 1.000 with the rules shown, 1.000 with terms only: a difference of 0.000.
+- missed_days: 0.960 with the rules shown, 0.890 with terms only. 6 of the 11 misses equal the answer of a careless reading of the rule. A convention that the prompt leaves open is one possible explanation; slips in the counting are another, and the scores do not tell them apart. If it is the convention, an untested guess is that a policy would take it from the reward in a few steps.
 
 Replies that name a season from 2015 to 2024: 0 of 300 with the rules shown, 0 with terms only.
 

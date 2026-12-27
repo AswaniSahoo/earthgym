@@ -17,10 +17,11 @@ Inspect's mock model only, so without a model call. Two commands were added on 2
 f784dfc rather than a fresh clone: the baselines rewrote their report byte for byte, and the audit,
 run into an empty directory, wrote its four files byte for byte as committed. The ERA5, IBTrACS and
 heat data steps of part 1 run again every Monday in CI (`.github/workflows/reproduce.yml`, jobs
-`era5`, `ibtracs` and `heat`); the two ClimaQA steps do not run there. The GHCN-Daily step no
-longer works for a
-stranger: NCEI rewrites its station files, and by 2026-11-02 it served another build of USW00023183,
-so the pin refuses it and CI warns (decision 0018).
+`era5`, `ibtracs` and `heat`); the two ClimaQA steps do not run there. From 2026-11-02 to 2026-12-23
+the GHCN-Daily step failed for a stranger and CI only warned: the pin was the sha256 of the whole
+station file, which changes as days are added. The pin now covers the rows the items use, and on
+2026-12-23 the step ran into an empty directory from NOAA's public bucket and rebuilt the items byte
+for byte (decision 0028).
 
 ## Set up
 
@@ -33,8 +34,9 @@ so the pin refuses it and CI warns (decision 0018).
 
 ## 1. Rebuild the data
 
-Each fetch keeps a file only if its sha256 is the pinned one, and each build writes its bundled
-items and manifest byte for byte, so `git status` shows no change at the end.
+Each fetch keeps a file only if its sha256 is the pinned one (for GHCN-Daily, the sha256 of its TMAX
+rows for 2015 to 2024), and each build writes its bundled items and manifest byte for byte, so `git
+status` shows no change at the end.
 
     uv run python -m earthgym.climaqa.clean   # ClimaQA at its pinned revision, from Hugging Face
     uv run python -m earthgym.climaqa.audit   # rewrites findings.json and SUMMARY.md
@@ -42,7 +44,7 @@ items and manifest byte for byte, so `git status` shows no change at the end.
     uv run python -m earthgym.era5.items      # about 56 MB of WB2 store chunks; checks fields_sha256
     uv run python -m earthgym.ibtracs.data    # IBTrACS, 57.6 MB: the data-v1 release, else NCEI
     uv run python -m earthgym.ibtracs.items
-    uv run python -m earthgym.heat.data       # four GHCN-Daily station files, about 2.9 MB, from NCEI
+    uv run python -m earthgym.heat.data       # four GHCN-Daily station files, about 2.9 MB
     uv run python -m earthgym.heat.items
     git status --short                     # prints nothing
     uv run pytest -q                       # now also the WB2, NCEI and NWS reproductions
@@ -51,19 +53,24 @@ The audit writes its two review sheets, `reports/climaqa/review_sample.csv` and 
 only when they are missing, so a re-run never erases a verdict
 (`src/earthgym/climaqa/audit.py:76-77,189-192`). To check them, delete them first.
 
-Two limits (decision 0018):
+Two limits (decisions 0018 and 0028):
 
 - The `data-v1` release asset needs no account since the repository went public on 2026-11-13
   (decision 0027). The `reproduce` workflow fetches it with `curl` and no token; run 43520032748
   (2026-11-13, commit f5be006) passed all three jobs that way. `earthgym.ibtracs.data` tries it first and falls back to NCEI, which passes the
   hash check only while it still serves the pinned bytes.
-- The GHCN-Daily station files come from NCEI alone. Once NCEI serves another build, the hash
-  check refuses it and heat-basis-v1 cannot be rebuilt; parts 2 and 3 do not need the files.
+- The GHCN-Daily station files come from NOAA's public bucket, or from NCEI when the bucket gives no
+  readable file with the pinned rows. The weekly job fails when neither source serves them, for
+  example after NOAA revises a TMAX value or flag of 2015 to 2024 at one of the four stations; then
+  heat-basis-v1 cannot be rebuilt. One source changing alone does not fail it. Parts 2 and 3 do not
+  need the files.
 
 ## 2. Recompute the published numbers
 
     uv run pytest -q tests/test_published_numbers.py
     uv run python -m earthgym.era5.baselines   # reports/era5/items_v1_baselines.md
+    uv run python -m earthgym.era5.ridge       # the single-cell ridge; needs part 1's ERA5 subsets
+    uv run pytest -q tests/test_era5_ridge.py  # its report again from its committed forecasts
     git status --short                         # prints nothing
 
 `reports/<env>/results/*.jsonl` holds, for every reported run and every probe, one line for the
@@ -79,7 +86,10 @@ GRPO reports re-render from their metrics files in `reports/grpo/results/` (deci
 also checks every row of `reports/spend.md` against the tokens in the results, the GRPO run's
 choice of task (decision 0024), the heat missing-value counts the Phase 5 write-up gives, and
 decision 0010's projection from the Gemini ERA5 probe. `earthgym.era5.baselines` needs no results
-file: it scores the baselines on the bundled items, with no model run.
+file: it scores the baselines on the bundled items, with no model run. `tests/test_regrade.py` runs
+today's graders on every committed numeric answer and checks that each earns its committed reward.
+It leaves out the samples that ended in an error and the 72 items dropped from the ERA5 draw, and it
+starts from the stored answers, not from the replies, which are not in git.
 
 One number by hand, the heat accuracy with the rules shown:
 
@@ -125,7 +135,7 @@ The other reports: `earthgym.climaqa.report <log dir> --out reports/climaqa/runs
 `earthgym.climaqa.compare <log dir a> <log dir b> --out <name>.md`, `earthgym.era5.report`, and
 `earthgym.ibtracs.report`, whose `--hidden <log dir>` (heat's too) writes the pair report, and
 with `--tools <log dir>` as well the three-run report (decision 0023); the committed one also
-names a second difference between the runs, `--also "react's system prompt and submit tool, which
+names what else differs between the runs, `--also "react's system prompt and submit tool, which
 the prompt run did not have (decision 0023)"` (`tests/test_published_numbers.py:65-68`). ClimaQA's
 strict variant is `-T strict=true` on both tasks. The held-out split is an option of the
 verifiers tasksets only (decision 0017).

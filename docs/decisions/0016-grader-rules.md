@@ -3,6 +3,11 @@
 Date: 2026-11-02. Status: accepted, 2026-11-02. From the Codex review's findings 7, 10, 12, 13
 and 15, which I took up in fix batch 1.
 
+Status note, 2026-12-23: decision 0028 changes how the numeric contracts read the number. The known
+limit in the first rule below is gone: marks come off only around the number, so `ANSWER: 2*3` is no
+answer. The three numeric contracts share one parser, `answer_line.py`, copied into each package;
+`last_line` is left in ClimaQA's contract alone. The ACE, cloze and guard rules stand.
+
 Context: each contract grew its own answer parser. They differed in where the answer may sit
 (an ERA5 test accepted `ANSWER: 285.5` followed by another line), in which Markdown they strip,
 and in whether `1e999`, which parses as infinity, counts as a number. ACE paid any answer within

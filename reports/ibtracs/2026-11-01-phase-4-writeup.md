@@ -49,12 +49,17 @@ once with them left out (`reports/ibtracs/2026-11-01-rules-shown-vs-hidden.md`):
 
 - Told the rules, the model counts storm tracks almost perfectly; its one miss is a slip in
   the arithmetic (`docs/reviews/phase-4-ibtracs-storms.md`).
-- Not told them, it still applies NOAA's ACE convention and the Saffir-Simpson scale: ACE and
-  category stay at 0.99.
-- Only hours fall, and 63 of the 87 misses follow a duration reading instead of my 6 hours per
-  6-hourly row: the elapsed time of each hurricane spell, or each row's status held until the
-  next row. That is a convention the question does not state, not a missing skill; the same
-  storm, Keith in 2000, drew 75 hours in the probe and 71 in the full run.
+- Not told them, it gets 99 of 100 on ACE, as before, and goes from 100 to 99 on category.
+  The category items cannot show that it knows the status rule, since ignoring status is
+  right on all 100.
+- Hours change the most, from 100 to 13. My convention is 6 hours per 6-hourly row, and 63
+  of the 87 misses equal one of two durations rounded to whole hours instead: the elapsed
+  time of each hurricane spell, or each row's status held until the next row. The other 24
+  equal neither. The question does not state the convention, which is one possible
+  explanation; slips in the counting are another, and a match does not show how the model
+  got its answer. (Corrected 2026-12-23: this said that only hours fall, and ruled out a
+  missing skill.) The same storm, Keith in 2000, drew 75 hours in the probe and 71 in the
+  full run.
 - 2 of the 300 rules-shown replies and 4 of the rules-hidden ones name the storm or its
   season, so a famous track can be recognized even without its name.
 

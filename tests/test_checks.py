@@ -92,6 +92,14 @@ def test_answer_text_keeps_operators_but_drops_trailing_punctuation():
     assert checks.answer_text({"Answer": "(a - b)"}) != checks.answer_text({"Answer": "(a + b)"})
 
 
+def test_edge_punctuation_does_not_make_two_answers_differ():
+    # gold/cloze 78 is "emissions," and its Silver copy "emissions": with the comma kept, the
+    # README's 29 and 14 would be 28 and 15
+    gold = {"id": "78", "Question": "The <MASK> rose.", "Answer": "emissions,"}
+    silver = gold | {"id": "592", "Answer": "Emissions"}
+    assert [f.detail for f in checks.overlap([gold], [silver], "g")] == ["answer text same"]
+
+
 def test_overlap_against_another_task_skips_the_answer_comparison():
     gold = [mcq_row(id="0")]
     other = [{"id": "5", "split": "silver/ffq", "Question": "Why does convection start?"}]

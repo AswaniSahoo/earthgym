@@ -171,5 +171,18 @@ def test_a_bare_number_keeps_its_inner_asterisks(reply):
     assert contract.final_answer(reply) is None
 
 
+def test_ace_pays_only_the_permitted_tenths():
+    key = 1.05  # a tie: 1.0 and 1.1
+    assert [contract.reward("ace", v, key) for v in (1.0, 1.1)] == [1.0, 1.0]
+    for wrong in (0.9, 1.2, 1.05, 1.000000001, 1.1000001, 1e308, -1e308, 5e-324):
+        assert contract.reward("ace", wrong, key) == 0.0
+    assert all(contract.reward("ace", t / 10, t / 10) == 1.0 for t in range(3000))
+
+
 def test_a_bare_number_may_carry_emphasis():
     assert contract.final_answer("**6**") == 6.0 and contract.final_answer("*6*") == 6.0
+
+
+def test_a_bare_number_inside_unclosed_reasoning_is_no_answer():
+    assert contract.final_answer("<think>\n6") is None
+    assert contract.final_answer("<think>\n6\n</think>\n9") == 9.0

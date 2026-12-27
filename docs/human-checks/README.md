@@ -19,7 +19,7 @@ the benchmark marks as right.
 Each row puts a Gold test question next to a question from ClimaQA's Silver set, the set the paper
 fine-tunes its models on. A pair is listed because the two read alike (34 near matches), because the
 Gold question appears word for word in another Silver task (7), or because it appears word for word
-with a different answer (15).
+with an answer text that is not the same in every copy (15).
 
 - yes: they are the same item. A model trained on the Silver one has, in effect, seen the Gold one's
   answer: a leak, even if a few words differ.

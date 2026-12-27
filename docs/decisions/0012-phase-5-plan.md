@@ -5,7 +5,7 @@ review.
 
 Status note, 2026-11-19: the reproduction and the keys are separate code over one reader. The NWS
 counts come from `stats.days_at_or_above`, `stats.longest_run` and `stats.highest`
-(`tests/test_heat_reproduction.py:23-45`), the keys from `policy.trigger_days`, `policy.events`
+(`tests/test_heat_reproduction.py:21-43`), the keys from `policy.trigger_days`, `policy.events`
 and `policy.missed_days` (`src/earthgym/heat/items.py:66-70`). Both read the station files with
 `data.read` (`items.py:121`) and turn thresholds into GHCN-Daily's unit with `stats.tenths`
 (`src/earthgym/heat/policy.py:29,35,44`).

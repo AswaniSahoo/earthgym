@@ -23,9 +23,11 @@ Wrong answers that equal a careless reading of the rule, with the rows in the pr
 | hurricane_hours | each row's status holds until the next row | 15 | 38 |
 | hurricane_hours | elapsed time of each hurricane spell | 48 | 25 |
 
+The two durations of the hours question are rounded to whole hours before they are compared with an answer.
+
 ## What the tool changes
 
-Both runs leave the rule out. They differ in where the rows are and in react's system prompt and submit tool, which the prompt run did not have (decision 0023). Per question:
+Both runs leave the rule out. They differ in where the rows are and in react's system prompt and submit tool, which the prompt run did not have (decision 0023). They are also scored differently: tools mode also accepts a reply that is the number alone, and the prompt runs want the answer line. The rule for the number once it is read is the same. Per question:
 
 - ace: 0.990 with the rows in the prompt, 0.990 with the tool: about the same (within five points).
 - peak_category: 0.990 with the rows in the prompt, 1.000 with the tool: about the same (within five points).
@@ -38,3 +40,11 @@ Items that only one of the two runs gets right, per question, with an exact two-
 | ace | 1 | 1 | 1.000 |
 | peak_category | 0 | 1 | 1.000 |
 | hurricane_hours | 4 | 16 | 0.012 |
+
+Right answers of the tool run that were the number alone, which the prompt runs would not accept:
+
+| question | right with the tool | of them the number alone |
+|---|---|---|
+| ace | 99 | 96 |
+| peak_category | 100 | 59 |
+| hurricane_hours | 25 | 25 |

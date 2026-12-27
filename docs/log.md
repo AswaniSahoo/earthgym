@@ -2,6 +2,49 @@
 
 Newest first. One entry per working session: what changed, what I learned, what is next.
 
+## 2026-12-23: trust clean-up
+
+- An audit on 2026-12-22 found no wrong key in the ERA5, storm and heat environments, and faults
+  around them. Decision 0028 records the fixes.
+- Graders: one strict parser for the three numeric contracts. `ANSWER: 7*2` was 72 and is now no
+  answer; an answer inside an unclosed think block does not count; a fitting unit does. Grading the
+  22,398 logged replies behind the committed results again changes no reward. Those logs are
+  local, so nobody else can repeat that check.
+- Held back, for my choice: `<72>`, `72,000`, `72 hours` and a `---` line after the answer should
+  count too, but they would raise Granite's published scores, ERA5 from 0.042 to 0.048 and storm from
+  0.0321 to 0.0329. And a stray `**` below the answer is still skipped, since refusing it would lower
+  Granite's ERA5 and heat scores.
+- Heat: the weekly job had checked nothing since 2026-11-02. The pin now covers the TMAX rows of
+  2015 to 2024, the files come from NOAA's public bucket (CC0-1.0), and the job fails when neither
+  the bucket nor NCEI serves the pinned rows. All 14,040 rows are the same in my pinned files, the
+  bucket and NCEI.
+- ERA5: a linear rule fitted on the cell's own 2020 record earns 0.1393 (SE 0.0104), against 0.1175
+  for the midpoint and 0.1277 for Sonnet. It is a retrospective estimate: the fit uses later dates.
+  "The environment has headroom" is gone: HRES sees a global analysis, the prompt shows one cell.
+- ClimaQA: 48 distinct questions leak (43 and 5 more; one was counted twice), and the scores sit
+  below the README's first table with their flaws named.
+- An independent review by Codex (GPT-6.3 Astra) found 13 issues in that first version
+  (`docs/reviews/2026-12-23-trust-clean-up.md`). The parser took quadratic time on a long bad line,
+  let `1e308` crash the ACE reward and read `72*` as 72. 93 of the 648 ridge fits read a value that
+  another item is scored on; without those rows the score is 0.1393, not 0.1391. The regrade test
+  passed with the tools parser broken. All are fixed but one, which came from the review copy.
+- A second independent review, after those fixes, found 11 more, in the same file. A baseline copied
+  in hPa earned a reward just above 0, since the float was multiplied by 100; a space in `<think >`
+  hid the tag; and the leak counts 29 and 14 did not follow from the comparison as I described it.
+  The react run's gain on hours came with a scoring difference that the comparison did not name: only
+  tools mode accepts a number with no label, and all 25 of its right hours answers were that.
+- A third one, after those fixes, found no changed reward and seven more points, two of them on
+  what I claimed. Peak category does change, 100, 99 and 100 right of 100 across the three storm
+  runs. And misses that equal another reading do not show why the model missed, so an open
+  convention is now one possible explanation, and slips in the counting another. The logged replies
+  were graded once more, and no reward differs.
+- "Sonnet ties the midpoint" is gone too: the difference is +0.0102 with a clustered SE of 0.0088, so
+  no clear difference was detected, and a small gain stays possible.
+- What I learned: a check that turns its own failure into a warning is no check. This one was green
+  every week from 2026-11-09 to 2026-12-21. And a test that starts from stored answers cannot vouch
+  for the code that read them.
+- Next: my choice on the held-back forms.
+
 ## 2026-11-19: Jev reads the misses, through the gateway
 
 - The Jev third-reader study (decision 0008) ran: 626 calls through the Experiential Labs gateway
@@ -140,9 +183,9 @@ Newest first. One entry per working session: what changed, what I learned, what 
   those runs (`docs/reviews/phase-6-tools.md`, M1). So tools mode is now a plain tool loop in
   both harnesses, tested end to end in verifiers against a scripted endpoint. Its Sonnet run
   stopped at 225 of 300 items when the API refused for lack of credit.
-- What I learned: the account ran out of credit at a ledger total of $12.2793 of the $20, so
-  the ledger, priced from Inspect's token counts, and the account's bill differ, by an amount I
-  cannot see from here; the Console decides (`reports/spend.md`).
+- What I learned: the account ran out of credit at a ledger total of $12.2793 of the $20. The
+  ledger is priced from Inspect's token counts; the actual bill I cannot see from here, and the
+  Console decides (`reports/spend.md`).
 - Phase 7 (decision 0024): a GRPO kernel built from the repo, carrying ClimaQA's MCQ items and
   contract, ran a 10-step smoke on a Kaggle T4 (`reports/grpo/2026-11-02-smoke.md`); the
   250-step run is in the entry above.
@@ -229,10 +272,10 @@ Newest first. One entry per working session: what changed, what I learned, what 
 
 ## 2026-11-01, Phase 4 ablation and review
 
-- Rules-hidden ablation on the same 300 items: 0.703 against the control's 0.997. ACE and
-  peak category stay at 0.99 with the rule left out; hours fall to 0.13, and 63 of the 87
-  misses follow a duration reading (status held until the next row, or the elapsed time of each
-  spell), since 6 hours per 6-hourly row is my convention. Same storm, two runs: Keith 2000
+- Rules-hidden ablation on the same 300 items: 0.703 against the control's 0.997. ACE is 0.99 with
+  the rule left out, as with it, peak category goes from 1.00 to 0.99 and hours fall to 0.13. 63 of
+  the 87 misses follow a duration reading (status held until the next row, or the elapsed time of
+  each spell), since 6 hours per 6-hourly row is my convention. Same storm, two runs: Keith 2000
   drew 75 in the probe and 71 in the full run. $1.7800.
 - The Phase 4 review (correctness 9, publish-readiness 6): the rule wording now says
   "at exactly 00:00, 06:00, 12:00 or 18:00 UTC" (9 items turn on it; the runs used the old
@@ -446,8 +489,9 @@ Newest first. One entry per working session: what changed, what I learned, what 
 
 - Phase 1 ClimaQA audit built stdlib-only on a pinned dataset revision (3f084a0, sha256 per
   file). The paper's statistics table matches the released files on all 6 rows.
-- Finding: 43 validated Gold test questions appear verbatim in Silver (17 MCQ, 9 cloze,
-  17 freeform), plus 6 across tasks. The paper fine-tunes Llama-3.1-8B and Mistral-7B on
+- Finding: 43 Gold test questions appear verbatim in Silver (17 MCQ, 9 cloze,
+  17 freeform), plus 6 across tasks (corrected 2026-12-23: 5, since gold/mcq/2 is in both
+  counts; and the cloze file has no validation mark). The paper fine-tunes Llama-3.1-8B and Mistral-7B on
   Silver (arXiv 2410.16701v2, A.3.2), so these are train/test leaks for its ft-silver results.
   34 reworded near copies wait for a human verdict.
 - Lesson: the "292 vs 245" gap first looked like a defect; the Validation column and the

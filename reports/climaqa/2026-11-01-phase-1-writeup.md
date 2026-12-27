@@ -20,9 +20,12 @@ set and Silver, the set the paper fine-tunes on (arXiv 2410.16701v2, A.3.2).
 
 ## What I found
 
-- 43 validated Gold test questions appear verbatim in Silver: 17 multiple choice, 9 cloze and
-  17 freeform, plus 6 more across tasks (4 freeform and 2 multiple choice). Since the paper
-  fine-tunes on Silver, these are train/test leaks for its fine-tuned results
+- 43 Gold test questions appear verbatim in Silver: 17 multiple choice, 9 cloze and 17
+  freeform, plus 5 more that appear only in another Silver task (4 freeform and 1 multiple
+  choice), 48 distinct questions in all. (Corrected 2026-12-23: this said 6 more, counting
+  gold/mcq/2 twice, and called all 43 validated; the cloze file has no `Validation` column.)
+  Since the paper fine-tunes on Silver, these are train/test leaks for a model fine-tuned on
+  the released Silver set; which rows the paper's own runs used is not known here
   (`reports/climaqa/SUMMARY.md`, Findings: leak.gold_in_silver and
   leak.gold_in_other_silver_task).
 - 34 more Gold items are near copies of Silver items (12 cloze, 8 freeform, 14 multiple

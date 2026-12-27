@@ -41,7 +41,7 @@ def test_reward_pays_nothing_and_does_not_crash_when_a_baseline_is_exact_and_the
     ],
 )
 def test_answer_reads_the_last_answer_line_with_an_optional_unit(reply, want):
-    assert contract.answer(reply) == want
+    assert contract.answer(reply, "2m_temperature") == want
 
 
 ITEM = {

@@ -28,7 +28,8 @@ Inspect's `turn_limit`, and `--env.agent.max-turns 14` in verifiers.
 
 `ibtracs_storm_v1/contract.py`: 1 for a right answer, else 0. ACE is right only at one decimal, as
 the exact value rounded or, when the exact value is a tie, either neighbour; category and hours must
-match exactly (decision 0016). Tools mode pays the same, and accepts the number alone as well as the
+match exactly (decision 0016). `ibtracs_storm_v1/answer_line.py` reads the reply (decision 0028).
+Tools mode pays the same, and accepts the number alone as well as the
 answer line. The keys come from `src/earthgym/ibtracs/stats.py`.
 
 ## How to run

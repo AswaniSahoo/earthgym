@@ -6,8 +6,8 @@ replies and pay the same reward.
 """
 
 import hashlib
-import math
-import re
+
+from heat_basis_v1 import answer_line
 
 TRIGGER = (
     "A trigger day is a day on which the index station's maximum is at or above {threshold} F. "
@@ -43,10 +43,12 @@ PROMPT = (
     "{rule}\n\n"
     "{question} The last line of your response must be 'ANSWER: <number>'."
 )
-NUMBER = r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?"
-ANSWER_LINE = re.compile(  # horizontal space only, so the number sits on the answer line
-    rf"^[ \t]*ANSWER[ \t]*:[ \t]*({NUMBER})[ \t]*\.?[ \t]*$", re.MULTILINE | re.IGNORECASE
-)
+DAYS = {"day": 0, "days": 0}  # each as a power of ten: one day is one
+UNITS = {  # question: the units its answer may carry
+    "trigger_days": DAYS,
+    "events": {"event": 0, "events": 0},
+    "missed_days": DAYS,
+}
 
 
 def _cell(value: int | None) -> str:
@@ -70,20 +72,11 @@ def prompt(item: dict, rules: bool = True) -> str:
     )
 
 
-def last_line(reply: str) -> str:
-    """The reply's last non-empty line, with Markdown bold and code marks and the Unicode minus
-    read as plain text: the one line an answer may sit on, as the prompt asks (decision 0016)."""
-    plain = reply.replace("*", "").replace("`", "").replace("\u2212", "-")
-    lines = [line for line in plain.splitlines() if line.strip()]
-    return lines[-1] if lines else ""
-
-
-def answer(reply: str) -> float | None:
-    """The number on the reply's last non-empty line when that line is only the answer line;
-    only finite numbers count. None otherwise."""
-    found = ANSWER_LINE.match(last_line(reply))
-    value = float(found.group(1)) if found else None
-    return value if value is not None and math.isfinite(value) else None
+def answer(reply: str, question: str) -> float | None:
+    """The number on the reply's last line when that line is only the answer line, with the
+    question's own unit after it or none, as written and not as rounded (decision 0028). None
+    otherwise."""
+    return answer_line.answer(reply, UNITS[question], exact=True)
 
 
 def reward(value: float | None, key: int) -> float:

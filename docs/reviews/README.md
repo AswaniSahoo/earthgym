@@ -14,5 +14,9 @@ repository going public, and its session reported its model as Claude Fable 5.2.
 of the Jev provider change (the 2026-11-19 amendment to 0008), by an agent of Google's
 Elephant-Goldfish Model plugin, not by `.claude/agents/reviewer.md`.
 
+`2026-12-23-trust-clean-up.md` is not a phase review: it covers the change set of decision 0028, by
+Codex (GPT-6.3 Astra) in three independent contexts, the second and the third each after the fixes
+that the one before led to. It gives each finding, what came of reproducing it, and the fix.
+
 The reviews cite files and line numbers as they were at the time. `WORKBOARD.md`, which several
 of them cite, was later removed; its open items are in `docs/roadmap.md`.

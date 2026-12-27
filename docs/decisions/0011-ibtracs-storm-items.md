@@ -66,13 +66,18 @@ same items and prompts without the "Rule." paragraph, so the status legend, unit
 question stay; `-T rules=false` on the Inspect task, `rules: false` in the taskset config. The two
 runs are reported side by side (`earthgym.ablation`).
 
-Rules-hidden result (2026-11-01, `reports/ibtracs/2026-11-01-rules-shown-vs-hidden.md`):
-0.703 against 0.997. ACE (0.99) and peak category (0.99) stay at the ceiling with the rule
-left out, so the model knows those conventions. Hours fall to 0.13, and the misses follow
-duration readings ("6 hours per 6-hourly row" is my convention, not a published rule):
-most are short by exactly 3 or 6 hours. I report the hidden hours as a convention test, not
-a skill test, and do not rerun them with a unit sentence. Neither version gives an RL policy
-of this strength a skill signal on ACE or peak category.
+Rules-hidden result (2026-11-01, `reports/ibtracs/2026-11-01-rules-shown-vs-hidden.md`): 0.703
+against 0.997. ACE (0.99) and peak category (0.99) stay at the ceiling with the rule left out, so
+the model knows those conventions. Hours fall to 0.13, and the misses follow duration readings ("6
+hours per 6-hourly row" is my convention, not a published rule): most are short by exactly 3 or 6
+hours. I report the hidden hours as a convention test, not a skill test, and do not rerun them with
+a unit sentence. Neither version gives an RL policy of this strength a skill signal on ACE or peak
+category. (Corrected 2026-12-23: 63 of the 87 misses equal one of the two durations once these are
+rounded to whole hours, and 55 are short by 3 or 6. The scores do not show how the model got there,
+and ignoring status gives all 100 category keys, so "knows those conventions" was more than I had.
+Peak category went from 100 right to 99, so it did not quite stay. And 24 of the 87 misses equal
+neither duration: convention is one possible explanation, and "a convention test, not a skill test"
+was more than I had too.)
 
 Out, for later: ACE to two decimals with a tolerance of 0.005 (the Phase 4 review's M2), a
 rapid-intensification question (NHC's glossary definition, tested on

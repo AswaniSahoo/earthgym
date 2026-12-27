@@ -11,6 +11,12 @@ account (HTTP 200 on 2026-11-19), the `reproduce` workflow fetches it with `curl
 (`.github/workflows/reproduce.yml:31-36`), and `earthgym.ibtracs.data` tries the release before
 NCEI (`src/earthgym/ibtracs/data.py:36-42`).
 
+Status note, 2026-12-23: the GHCN-Daily part changed with decision 0028. The pin is now the sha256 of
+each station's TMAX rows for 2015 to 2024, not of the whole file, and the files come from NOAA's
+public bucket, which gives them under CC0-1.0, with NCEI second. So heat-basis-v1 can be rebuilt from
+public sources again, and the second consequence below no longer holds. The station files are still
+not uploaded.
+
 Context: NCEI publishes no checksum and overwrites its files in place, so my pins are my own
 sha256s, and a stranger can rebuild the items only while NCEI still serves the bytes I pinned.
 On 2026-11-02 NCEI served `ibtracs.NA.list.v04r01.csv` with `Last-Modified: Sun, 01 Nov 2026
